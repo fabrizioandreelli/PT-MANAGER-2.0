@@ -1364,11 +1364,13 @@ function splitForConfig(cfg){
 function pickExercises(cfg,pool,groups,count,usage){
   const chosen=[],usedNames=new Set();
   const fits=e=>pool.some(p=>p.id===e.id);
+  const wanted=new Set(groups.map(g=>MAPPA_GRUPPO_MUSCOLO[g]||g));
   let round=0;
   while(chosen.length<count&&round<count*4){
     for(const g of groups){
       if(chosen.length>=count)break;
-      const cand=pool.filter(e=>e.gruppo===g&&fits(e)&&!usedNames.has(e.nome))
+      const target=MAPPA_GRUPPO_MUSCOLO[g]||g;
+      const cand=pool.filter(e=>e.gruppo===target&&fits(e)&&!usedNames.has(e.nome))
         .sort((a,b)=>(usage[a.id]||0)-(usage[b.id]||0)||a.nome.localeCompare(b.nome));
       if(cand.length){
         const pick=cand[0];chosen.push(pick);usedNames.add(pick.nome);usage[pick.id]=(usage[pick.id]||0)+1;
@@ -1377,7 +1379,7 @@ function pickExercises(cfg,pool,groups,count,usage){
     round++;
   }
   if(chosen.length<count){
-    const rest=pool.filter(e=>!usedNames.has(e.nome)).sort((a,b)=>(usage[a.id]||0)-(usage[b.id]||0));
+    const rest=pool.filter(e=>wanted.has(e.gruppo)&&!usedNames.has(e.nome)).sort((a,b)=>(usage[a.id]||0)-(usage[b.id]||0));
     for(const e of rest){if(chosen.length>=count)break;chosen.push(e);usedNames.add(e.nome);usage[e.id]=(usage[e.id]||0)+1}
   }
   return chosen;
@@ -1456,51 +1458,105 @@ function generateWorkout(cfg){
   const durata=clamp(+cfg.durataSettimane||4,1,12);
   const avoid=detectAreas([cliente.problematiche,cfg.note].join(' '));
 
-  /* Progressione di un mesociclo */
+  /* Progressione di un mesociclo: varia gli esercizi e intensifica a parità di obiettivo */
   if(cfg.tipo==='progressione'){
     const base=DB.workouts.find(w=>w.id===cfg.progressioneDaId)||DB.workouts.filter(w=>w.clienteId===cfg.clienteId).sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||''))[0];
     if(!base)return {error:'Nessuna scheda precedente disponibile per creare la progressione.'};
     const sett=clamp(+cfg.settimana||2,2,12), fase=cfg.fase||'accumulo';
-    const dataInizio=cfg.dataInizio||(base.dataInizio?addDays(base.dataInizio,7*(sett-1)):today());
-    const changes=[];
-    const giorni=base.giorni.map(g=>({...g,esercizi:g.esercizi.map(e=>({...e}))}));
-    giorni.forEach(g=>g.esercizi.forEach((e,idx)=>{
-      const isMain=idx<3;
-      if(fase==='deload'){
-        e.serie=Math.max(2,(parseInt(e.serie,10)||3)-1);
-        e.reps=shiftReps(e.reps,-1);
-        if(e.carico)e.carico=e.carico.replace(/\s*\(\+[\d.,]+%\)$/,'')+' (-10%)';
-        e.note=[e.note,'DELOAD: riduci carico del 10% e volume'].filter(Boolean).join(' · ');
-      } else if(fase==='intensificazione'){
-        if(isMain){
-          e.serie=(parseInt(e.serie,10)||3)+1;
-          if(/^\d+\s*-\s*\d+$/.test(String(e.reps)))e.reps=shiftReps(e.reps,-1);
-          if(e.carico)e.carico=e.carico.replace(/\s*\(\+[\d.,]+%\)$/,'')+' (+5%)';
-          e.note=[e.note,'Intensificazione: +1 serie, carico +5%'].filter(Boolean).join(' · ');
+    const dataInizio=(cfg.dataInizio&&cfg.dataInizio!==addDays(today(),1))?cfg.dataInizio:(base.dataInizio?addDays(base.dataInizio,7*(sett-1)):today());
+    const obiettivo=cfg.obiettivo||base.obiettivo||'ipertrofia';
+    const effProf=OBIETTIVI[obiettivo]||prof;
+    const baseLiv=cfg.livello||base.livello||'Intermedio';
+    const effLiv=baseLiv==='Principiante'?1:baseLiv==='Avanzato'?3:2;
+    const effAtt=att.length?att:(base.attrezzature&&base.attrezzature.length?base.attrezzature:['bodyweight']);
+    const effTempo=+cfg.tempo||base.tempo||60;
+    const effMetodi=(cfg.metodi&&cfg.metodi.length)?cfg.metodi:(base.metodi&&base.metodi.length?base.metodi:effProf.methods);
+    const avvisi=[];
+    if(avoid.length)avvisi.push('Attenzione alle problematiche: '+avoid.join(', ')+'. Verifica gli esercizi prima della consegna.');
+    const usage={};
+    (base.giorni||[]).forEach(g=>(g.esercizi||[]).forEach(e=>{usage[e.nome]=(usage[e.nome]||0)+1}));
+    const catalog=allExercises().filter(e=>e.att.some(a=>effAtt.includes(a))&&!e.avoid.some(a=>avoid.includes(a))&&e.gruppo!=='Mobilità');
+    let catalogLiv=catalog.filter(e=>e.liv.includes(effLiv));
+    if(catalogLiv.length<10)catalogLiv=catalog;
+    if(catalogLiv.length<8)avvisi.push('Attrezzature selezionate troppo limitate per variare gli esercizi: aggiungi Corpo libero o Manubri.');
+    const nomeList=new Set((base.giorni||[]).flatMap(g=>(g.esercizi||[]).map(e=>e.nome)));
+    const varWant=cfg.varianteEsercizi||'auto';
+    const swapRatio=fase==='intensificazione'?0.4:0.3;
+    const changes=[`Settimana ${sett} · ${fase==='deload'?'Scarico':fase==='intensificazione'?'Intensificazione':'Accumulo'} · obiettivo mantenuto: ${effProf.l}`];
+    const giorni=(base.giorni||[]).map((g,di)=>{
+      const day=JSON.parse(JSON.stringify(g));
+      const allEx=day.esercizi||[];
+      const fixed=allEx.filter(e=>e.gruppo==='Mobilità'||/^(Riscaldamento|Defaticamento)/i.test(e.nome||''));
+      const ex=allEx.filter(e=>!fixed.includes(e)).map(e=>({...e}));
+      const focusGroups=String(day.focus||'').split('+').map(s=>MAPPA_GRUPPO_MUSCOLO[s.trim()]||s.trim()).filter(Boolean);
+      const nSwap=varWant==='0'?0:(varWant==='auto'?(fase==='deload'?0:clamp(Math.round(ex.length*swapRatio),ex.length?1:0,Math.max(1,ex.length-1))):clamp(+varWant,0,Math.max(0,ex.length-1)));
+      const swapped=[];
+      if(nSwap>0&&catalogLiv.length){
+        const start=(sett*3+di*2)%Math.max(1,ex.length);
+        for(let k=0;k<nSwap;k++){
+          const idx=(start+k)%ex.length;
+          const cur=ex[idx];if(!cur||swapped.includes(idx))continue;
+          const targetGroup=focusGroups.includes(cur.gruppo)?cur.gruppo:(MAPPA_GRUPPO_MUSCOLO[cur.gruppoMuscolare]||cur.gruppo||'');
+          const cand=catalogLiv.filter(e=>e.nome!==cur.nome&&!nomeList.has(e.nome)&&(!targetGroup||e.gruppo===targetGroup))
+            .sort((a,b)=>(usage[a.nome]||0)-(usage[b.nome]||0)||a.nome.localeCompare(b.nome));
+          const pick=cand[0]||catalogLiv.filter(e=>e.nome!==cur.nome&&!nomeList.has(e.nome))[0];
+          if(!pick)continue;
+          ex[idx]={nome:pick.nome,gruppo:pick.gruppo,gruppoMuscolare:cur.gruppoMuscolare||pick.gruppo,att:primaryAtt(pick),
+            serie:cur.serie,reps:cur.reps,carico:cur.carico,recupero:cur.recupero,tempo:cur.tempo,
+            note:cur.note,gruppoSerie:cur.gruppoSerie,metodo:''};
+          nomeList.add(pick.nome);usage[pick.nome]=(usage[pick.nome]||0)+1;
+          swapped.push(`${cur.nome} → ${pick.nome}`);
         }
-      } else {
-        const pct=sett>=4?'+5%':'+2,5%';
-        if(e.carico)e.carico=e.carico.replace(/\s*\(\+[\d.,]+%\)$/,'')+` (${pct})`;
-        if(isMain&&sett%2===0)e.reps=shiftReps(e.reps,1);
-        e.note=[e.note,`S${sett} accumulo: carico ${pct}`].filter(Boolean).join(' · ');
       }
-    }));
-    if(fase==='deload')changes.push('Deload: -1 serie, -1 ripetizione, carico -10%');
-    else if(fase==='intensificazione')changes.push('Intensificazione: +1 serie sui 3 esercizi principali, carico +5%');
-    else changes.push(`Settimana ${sett} (accumulo): carico ${sett>=4?'+5%':'+2,5%'}, +1 rip su esercizi principali nelle settimane pari`);
+      const method=effMetodi[di%effMetodi.length];
+      day.esercizi=ex;
+      applyMethod(day,method,di,effProf,effLiv,effTempo);
+      day.esercizi=[...fixed,...ex];
+      ex.forEach((e,ei)=>{
+        const isMain=ei<3;
+        const numSerie=parseInt(e.serie,10)||effProf.sets[0];
+        const curRec=parseInt(e.recupero,10)||effProf.rest;
+        const setPct=p=>{
+          if(/(\d+(?:[.,]\d+)?)\s*%\s*1RM/.test(String(e.carico||'')))
+            e.carico=e.carico.replace(/(\d+(?:[.,]\d+)?)\s*%\s*1RM/g,(_m,v)=>String(Math.round(parseFloat(v.replace(',','.'))+p)).replace('.',',')+'% 1RM');
+          else if(e.carico)e.carico=e.carico.replace(/\s*\([+-][\d.,]+\%\)$/,'')+` (${p>0?'+':''}${p}%)`;
+          else e.carico=(primaryAtt(e)==='Corpo libero'?'Autocaricamento · ':'')+(p>0?`+${p}% carico`:`${p}% carico`);
+        };
+        const setRec=d=>{e.recupero=clamp(curRec+d,30,180)};
+        const shift=d=>{if(/^\d+\s*-\s*\d+$/.test(String(e.reps)))e.reps=shiftReps(e.reps,d);else if(/^\d+$/.test(String(e.reps)))e.reps=String(Math.max(1,+e.reps+d))};
+        if(fase==='deload'){
+          e.serie=Math.max(2,numSerie-1);shift(-1);setPct(-10);setRec(15);
+          e.note=[e.note,'DELOAD: -1 serie, -1 rip, carico -10%, recupero +15"'].filter(Boolean).join(' · ');
+        } else if(fase==='intensificazione'){
+          if(isMain){
+            e.serie=clamp(numSerie+1,2,5);shift(-1);setPct(7.5);setRec(10);
+            if(ei<2)e.note=[e.note,'Intensificazione: ultima serie con drop set (-20%)'].filter(Boolean).join(' · ');
+          } else {e.serie=clamp(numSerie+1,2,4);setPct(2.5);setRec(-10)}
+        } else {
+          const pct=sett>=4?5:2.5;
+          if(isMain&&sett>=3)e.serie=clamp(numSerie+1,2,5);
+          if(isMain&&sett%2===0)shift(1);
+          setPct(pct);setRec(isMain?-10:-5);
+          if(sett>=5&&ei<2)e.note=[e.note,'Accumulo avanzato: ultima serie a RPE 9'].filter(Boolean).join(' · ');
+        }
+      });
+      if(swapped.length)changes.push(`${day.nome||g.nome}: ${swapped.join('; ')}`);
+      return day;
+    });
+    if(fase==='deload')changes.push('Deload: -1 serie, -1 ripetizione, carico -10%, recupero +15", nessun cambio esercizi.');
+    else if(fase==='intensificazione')changes.push('Intensificazione: +1 serie sui principali, carico +7,5% (+2,5% accessori), ripetizioni più basse, recupero ottimizzato e drop set sui 2 esercizi principali.');
+    else changes.push(`Accumulo S${sett}: carico ${sett>=4?'+5%':'+2,5%'}, +1 serie sui principali da S3, recupero ridotto per maggiore densità${sett>=5?', RPE 9 sulle ultime serie':''}.`);
     if(avoid.length)changes.push('Problematiche rilevate: verifica gli esercizi con il cliente prima della consegna');
     return {
       id:uid(),createdAt:now(),
-      clienteId:cfg.clienteId,titolo:cfg.titolo||`${sessoTag}${base.titolo} · Progressione S${sett}`,
+      clienteId:cfg.clienteId,titolo:cfg.titolo||`${sessoTag}${base.titolo} · S${sett} ${fase==='deload'?'Scarico':fase==='intensificazione'?'Intensificazione':'Accumulo'}`,
       tipo:'progressione',progressioneDaId:base.id,progressioneNote:changes.join('\n'),
-      formula:cfg.formula||'progressione',sesso:cfg.sesso||base.sesso||sesso,
-      livello:cfg.livello||base.livello,obiettivo:cfg.obiettivo||base.obiettivo,tempo:cfg.tempo||base.tempo,
-      attrezzature:att,metodi:cfg.metodi||base.metodi,sedute,
-      durataSettimane:durata,dataInizio,dataFine:addDays(dataInizio,7*durata-1),
+      formula:'progressione',sesso:cfg.sesso||base.sesso||sesso,
+      livello:baseLiv,obiettivo:obiettivo,tempo:effTempo,attrezzature:effAtt,metodi:effMetodi,
+      sedute:(base.giorni||[]).length,durataSettimane:durata,dataInizio,dataFine:addDays(dataInizio,7*durata-1),
       dataCreazione:now(),aggiornato:now(),stato:'bozza',
-      noteGenerali:[base.noteGenerali,cfg.note].filter(Boolean).join('\n'),
-      avvisi:avoid.length?['Attenzione alle problematiche: '+avoid.join(', ')]:[],
-      giorni
+      noteGenerali:[base.noteGenerali,`Progressione S${sett} (${fase}) · obiettivo mantenuto: ${effProf.l}\nMetodi applicati: ${effMetodi.map(m=>(METODI.find(x=>x.id===m)||{l:m}).l).join(', ')}\nAttrezzature: ${effAtt.map(a=>(ATTREZZATURE.find(x=>x.id===a)||{l:a}).l).join(', ')}`,cfg.note?('Note: '+cfg.note):''].filter(Boolean).join('\n'),
+      avvisi,giorni
     };
   }
 
@@ -1559,7 +1615,7 @@ function customDaysHtml(n,prev){
   h+=`<div class="small muted" style="margin-bottom:7px">Abbinamento rapido:</div>
     <div class="checks" style="margin-bottom:10px">${QUICK_COMBOS.map(q=>`<button type="button" class="chip" data-act="split-quick" data-combo="${q.id}">${esc(q.l)}</button>`).join('')}</div>`;
   for(let i=0;i<n;i++){
-    const d=prev[i]||{nome:'Giorno '+(i+1),groups:['Gambe','Push','Pull','Core']};
+    const d=prev[i]||{nome:'Giorno '+(i+1),groups:[]};
     h+=`<div style="padding:10px 0;border-top:1px solid var(--line)">
       <div class="row" style="margin-bottom:7px"><b>Giorno ${i+1}</b>
         <input class="i" style="max-width:210px" data-gday-name="${i}" value="${esc(d.nome||'')}" placeholder="Nome Giorno ${i+1}">
@@ -1585,6 +1641,7 @@ function activateCustomSplit(){
 }
 function applyQuickCombo(id){
   const q=QUICK_COMBOS.find(x=>x.id===id);if(!q)return;
+  window.__customSplitDirty=true;
   activateCustomSplit();
   const s=document.getElementById('gSedute');if(s)s.value=q.sedute;
   const prev=[];for(let i=0;i<q.sedute;i++)prev.push(q.days[i%q.days.length]);
@@ -1593,13 +1650,23 @@ function applyQuickCombo(id){
   const meta=SPLIT_TIPI.find(x=>x.id==='custom');
   toast('Abbinamento applicato: '+q.l+' · modifica i gruppi giorno per giorno','ok');
 }
+function syncProgDefaults(){
+  if(val('gTipo')!=='progressione')return;
+  const b=DB.workouts.find(w=>w.id===val('gBase'));if(!b)return;
+  if(b.obiettivo){const o=document.getElementById('gObj');const key=Object.keys(OBIETTIVI).find(k=>k===b.obiettivo||OBIETTIVI[k].l===b.obiettivo);if(o&&key)o.value=key}
+  if(b.livello){const l=document.getElementById('gLiv');if(l)l.value=b.livello}
+  if(b.tempo){const t=document.getElementById('gTempo');if(t)t.value=String(b.tempo)}
+  if(Array.isArray(b.attrezzature)&&b.attrezzature.length)document.querySelectorAll('.gAtt').forEach(x=>{x.checked=b.attrezzature.includes(x.value)});
+  if(Array.isArray(b.metodi)&&b.metodi.length)document.querySelectorAll('.gMet').forEach(x=>{x.checked=b.metodi.includes(x.value)});
+  window.__objManual=false;window.__metManual=false;
+}
 function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
   const clients=DB.clients.slice().sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
   const cid=isTemplate?'':(clientId||(clients[0]?clients[0].id:''));
   const cWouts=cid?DB.workouts.filter(w=>w.clienteId===cid):DB.workouts;
   const selC=clients.find(c=>c.id===cid);
   const defSesso=selC&&(selC.sesso==='uomo'||selC.sesso==='donna')?selC.sesso:'unisex';
-  window.__sessoManual=false;
+  window.__sessoManual=false;window.__customSplitDirty=false;window.__metManual=false;window.__splitManual=false;window.__seduteManual=false;
   const isProg=mode==='progressione';
   modal(isProg?'Progressione di un mesociclo':(isTemplate?'Generatore di modelli (senza cliente)':'Generatore di schede'),`
     ${isTemplate?'<div class="note">🗂️ <b>Modalità modello</b>: genera uno schema riutilizzabile senza dover prima inserire un cliente. Potrai salvarlo come modello e assegnarlo in seguito.</div>':''}
@@ -1616,30 +1683,31 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
       <label class="f">Sesso / destinatario<select id="gSesso" data-act="gen-sesso-change">${SESSI.map(s=>`<option value="${s.id}" ${defSesso===s.id?'selected':''}>${esc(s.l)}</option>`).join('')}</select></label>
     </div>
     <div id="gProgBox" class="${isProg?'':'hidden'}">
-      <div class="grid g3">
-        <label class="f">Scheda di partenza<select id="gBase">${cWouts.length?cWouts.map(w=>`<option value="${w.id}" ${w.id===baseId?'selected':''}>${esc(w.titolo)} (${fmtDate(w.dataInizio)})</option>`).join(''):'<option value="">Nessuna scheda precedente</option>'}</select></label>
+      <div class="grid g2">
+        <label class="f">Scheda di partenza<select id="gBase" data-act="gen-base-change">${cWouts.length?cWouts.map(w=>`<option value="${w.id}" ${w.id===baseId?'selected':''}>${esc(w.titolo)} (${fmtDate(w.dataInizio)})</option>`).join(''):'<option value="">Nessuna scheda precedente</option>'}</select></label>
         <label class="f">Settimana del mesociclo<select id="gSett"><option value="2">Settimana 2</option><option value="3" selected>Settimana 3</option><option value="4">Settimana 4</option><option value="5">Settimana 5</option><option value="6">Settimana 6</option><option value="7">Settimana 7</option><option value="8">Settimana 8</option></select></label>
-        <label class="f">Fase<select id="gFase"><option value="accumulo">Accumulo (carico +2,5/+5%)</option><option value="intensificazione">Intensificazione (+1 serie, +5%)</option><option value="deload">Deload / scarico (-10%)</option></select></label>
+        <label class="f">Fase<select id="gFase"><option value="accumulo">Accumulo (carico +2,5/+5%, +serie)</option><option value="intensificazione">Intensificazione (+serie, +7,5%, drop set)</option><option value="deload">Deload / scarico (-10%)</option></select></label>
+        <label class="f">Cambio esercizi<select id="gVar"><option value="auto" selected>Automatico (circa 30-40% per seduta)</option><option value="0">Nessuno (solo carichi/serie)</option><option value="1">1 esercizio per seduta</option><option value="2">2 esercizi per seduta</option><option value="3">3 esercizi per seduta</option></select></label>
       </div>
-      <div class="note">La progressione parte dalla scheda selezionata, mantiene gli esercizi e applica automaticamente le variazioni di serie, ripetizioni e carico. Potrai modificarla liberamente dopo la generazione.</div>
+      <div class="note">La progressione mantiene lo stesso obiettivo, <b>sostituisce parte degli esercizi</b> con varianti dello stesso gruppo muscolare (rispettando attrezzature, metodi e problematiche) e <b>intensifica</b> serie, carichi, ripetizioni, densità e tecniche. Nel deload gli esercizi restano invariati e il carico scende del 10%.</div>
     </div>
     <div id="gNewBox" class="${isProg?'hidden':''}">
-      <div class="grid g2">
-        <label class="f">Tipo modello / formula<select id="gFormula" data-act="gen-formula-change">${formulaOptions('classica')}</select></label>
-        <label class="f">Livello<select id="gLiv"><option>Principiante</option><option selected>Intermedio</option><option>Avanzato</option></select></label>
-      </div>
-      <div class="grid g2">
-        <label class="f">Obiettivo<select id="gObj">${Object.entries(OBIETTIVI).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select></label>
-        <label class="f">Tempo a disposizione (min)<select id="gTempo"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="75">75 min</option><option value="90">90 min</option><option value="120">120 min</option></select></label>
-      </div>
       <label class="f">Tipo di allenamento / gruppi<select id="gSplit" data-act="gen-split-change">${SPLIT_TIPI.map(s=>`<option value="${s.id}">${esc(s.l)}</option>`).join('')}</select></label>
-      <div id="gCustomSplit" style="border:1px solid var(--lineStrong);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--noteBg)">
-        <div class="row" style="margin-bottom:8px"><b>🎯 Gruppi da abbinare a scelta</b><span class="spacer"></span><span class="small muted">Spunta i gruppi per ogni seduta: il tipo passa automaticamente a «Gruppi abbinati a scelta»</span></div>
+      <div id="gCustomSplit" class="hidden" style="border:1px solid var(--lineStrong);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--noteBg)">
+        <div class="row" style="margin-bottom:8px"><b>🎯 Gruppi da abbinare a scelta</b><span class="spacer"></span><span class="small muted">Spunta i gruppi per ogni seduta: verranno usati solo questi</span></div>
         <div id="gCustomDays">${customDaysHtml(3)}</div>
       </div>
-      <label class="f">Attrezzature disponibili<div class="checks">${ATTREZZATURE.map(a=>`<label class="chip"><input type="checkbox" class="gAtt" value="${a.id}" ${a.id==='bodyweight'||a.id==='macchine'?'checked':''}>${a.l}</label>`).join('')}</div></label>
-      <label class="f">Metodi di lavoro (se nessuno, automatici per obiettivo)<div class="checks">${METODI.map(m=>`<label class="chip"><input type="checkbox" class="gMet" value="${m.id}">${m.l}</label>`).join('')}</div></label>
     </div>
+    <div class="grid g2">
+      <label class="f" id="gFormulaWrap" ${isProg?'hidden':''}>Tipo modello / formula<select id="gFormula" data-act="gen-formula-change">${formulaOptions('classica')}</select></label>
+      <label class="f">Livello<select id="gLiv"><option>Principiante</option><option selected>Intermedio</option><option>Avanzato</option></select></label>
+    </div>
+    <div class="grid g2">
+      <label class="f">Obiettivo<select id="gObj">${Object.entries(OBIETTIVI).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select></label>
+      <label class="f">Tempo a disposizione (min)<select id="gTempo"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="75">75 min</option><option value="90">90 min</option><option value="120">120 min</option></select></label>
+    </div>
+    <label class="f">Attrezzature disponibili<div class="checks">${ATTREZZATURE.map(a=>`<label class="chip"><input type="checkbox" class="gAtt" value="${a.id}" ${a.id==='bodyweight'||a.id==='macchine'?'checked':''}>${a.l}</label>`).join('')}</div></label>
+    <label class="f">Metodi di lavoro (se nessuno, automatici per obiettivo; se più di uno, si alternano per giorno)<div class="checks">${METODI.map(m=>`<label class="chip"><input type="checkbox" class="gMet" value="${m.id}">${m.l}</label>`).join('')}</div></label>
     <div class="grid g3">
       <label class="f">Sedute a settimana<select id="gSedute" data-act="gen-sedute-change"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
       <label class="f">Durata mesociclo (settimane)<input type="number" id="gDurata" min="1" max="12" value="4"></label>
@@ -1648,6 +1716,7 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
     <label class="f">Titolo personalizzato (facoltativo)<input id="gTitolo" placeholder="Lascia vuoto per titolo automatico"></label>
     <label class="f">Note / indicazioni per la generazione<textarea id="gNote" placeholder="Es. no impatti, preferenza allenamento mattutino, focus gambe..."></textarea></label>
     <div class="row" style="margin-top:6px"><button class="btn primary" data-act="do-generate">${cid?'⚡ Genera scheda modificabile':'🗂️ Genera modello modificabile'}</button><button class="btn outline" data-act="close-modal">Annulla</button></div>`,{wide:true});
+  if(isProg)syncProgDefaults();
 }
 
 /* ============================ LISTA SCHEDE ============================ */
@@ -2386,21 +2455,21 @@ document.addEventListener('click',async e=>{
       generatorModal('progressione',w.clienteId||'',w.id);break;
     }
     case 'gday-all':case 'gday-none':{
-      activateCustomSplit();
+      window.__customSplitDirty=true;activateCustomSplit();
       document.querySelectorAll(`.gDayGruppo[data-day="${el.dataset.day}"]`).forEach(x=>{x.checked=act==='gday-all'});break;
     }
     case 'split-quick': applyQuickCombo(el.dataset.combo);break;
     case 'do-generate':{
       const isProg=val('gTipo')==='progressione';
       const custom=readCustomDays();
-      const haGruppi=custom.some(d=>d.groups&&d.groups.length);
+      const haGruppi=!!window.__customSplitDirty&&custom.some(d=>d.groups&&d.groups.length);
       const cfg={clienteId:val('gClient'),tipo:val('gTipo'),formula:isProg?'progressione':(val('gFormula')||'classica'),sesso:val('gSesso')||'unisex',
-        titolo:val('gTitolo').trim(),note:val('gNote').trim(),
+        titolo:val('gTitolo').trim(),note:val('gNote').trim(),varianteEsercizi:isProg?(val('gVar')||'auto'):'auto',
         progressioneDaId:isProg?val('gBase'):'',settimana:isProg?+val('gSett'):0,fase:isProg?val('gFase'):'',
-        livello:isProg?(val('gLiv')||'Intermedio'):val('gLiv'),obiettivo:isProg?(val('gObj')||'ipertrofia'):val('gObj'),
+        livello:isProg?(val('gLiv')||'Intermedio'):val('gLiv'),obiettivo:isProg?(window.__objManual?val('gObj'):''):val('gObj'),
         tempo:+(val('gTempo')||60),attrezzature:[...document.querySelectorAll('.gAtt:checked')].map(x=>x.value),
         metodi:[...document.querySelectorAll('.gMet:checked')].map(x=>x.value),
-        split:haGruppi?'custom':(val('gSplit')||'auto'),customDays:custom,
+        split:haGruppi?'custom':(val('gSplit')||'auto'),customDays:haGruppi?custom:[],
         sedute:+val('gSedute')||3,durataSettimane:+val('gDurata')||4,dataInizio:val('gInizio')||addDays(today(),1)};
       if(isProg&&!cfg.progressioneDaId){toast('Seleziona una scheda di partenza per la progressione','err');return}
       const w=generateWorkout(cfg);
@@ -2590,19 +2659,25 @@ document.addEventListener('change',e=>{
     if(sel)sel.innerHTML=cWouts.length?cWouts.map(w=>`<option value="${w.id}">${esc(w.titolo)} (${fmtDate(w.dataInizio)})</option>`).join(''):'<option value="">Nessuna scheda precedente</option>';
     const c=DB.clients.find(x=>x.id===cid),gs=document.getElementById('gSesso');
     if(!window.__sessoManual&&gs&&(c&&(c.sesso==='uomo'||c.sesso==='donna')))gs.value=c.sesso;
+    syncProgDefaults();
     return;
   }
+  if(act==='gen-base-change'){syncProgDefaults();return}
   if(act==='gen-sesso-change'){window.__sessoManual=true;return}
+  if(t.id==='gObj'){window.__objManual=true;return}
+  if(t.classList&&t.classList.contains('gMet')){window.__metManual=true;return}
   if(act==='gen-formula-change'){
     const f=t.value;
-    document.querySelectorAll('.gMet').forEach(x=>{
-      x.checked=f==='circuito'?x.value==='circuito'
-        :f==='classica'?['piramidale','lineare'].includes(x.value)
-        :f==='metodi'?['superserie','triset','circuito'].includes(x.value):false;
-    });
-    if(f==='circuito'||f==='fullbody'){
-      const sp=document.getElementById('gSplit');if(sp)sp.value='fullbody';
-      const se=document.getElementById('gSedute');if(se)se.value='3';
+    if(!window.__metManual&&(f==='circuito'||f==='classica'||f==='metodi')){
+      document.querySelectorAll('.gMet').forEach(x=>{
+        x.checked=f==='circuito'?x.value==='circuito'
+          :f==='classica'?['piramidale','lineare'].includes(x.value)
+          :['superserie','triset','circuito'].includes(x.value);
+      });
+    }
+    if((f==='circuito'||f==='fullbody')&&!window.__customSplitDirty){
+      if(!window.__splitManual){const sp=document.getElementById('gSplit');if(sp)sp.value='fullbody'}
+      if(!window.__seduteManual){const se=document.getElementById('gSedute');if(se)se.value='3'}
       document.querySelectorAll('.gDayGruppo').forEach(x=>{x.checked=false});
       document.getElementById('gCustomSplit')?.classList.add('hidden');
     }
@@ -2612,17 +2687,27 @@ document.addEventListener('change',e=>{
     const p=t.value==='progressione';
     document.getElementById('gProgBox')?.classList.toggle('hidden',!p);
     document.getElementById('gNewBox')?.classList.toggle('hidden',p);
+    document.getElementById('gFormulaWrap')?.classList.toggle('hidden',p);
+    if(p)syncProgDefaults();
     return;
   }
   if(act==='gen-split-change'){
+    window.__splitManual=true;
+    const isCustom=t.value==='custom';
+    if(isCustom)document.getElementById('gCustomSplit')?.classList.remove('hidden');
+    else{
+      window.__customSplitDirty=false;
+      document.querySelectorAll('.gDayGruppo').forEach(x=>{x.checked=false});
+      document.getElementById('gCustomSplit')?.classList.add('hidden');
+    }
     const m=SPLIT_TIPI.find(x=>x.id===t.value);
     if(m&&m.sedute){const s=document.getElementById('gSedute');if(s)s.value=m.sedute}
-    // pannello gruppi sempre disponibile: si possono scegliere i gruppi muscolari per ogni seduta
-    document.getElementById('gCustomSplit')?.classList.remove('hidden');
-    const box=document.getElementById('gCustomDays');const prev=readCustomDays().some(d=>d.groups.length)?readCustomDays():null;if(box)box.innerHTML=customDaysHtml(+val('gSedute')||3,prev)
+    const box=document.getElementById('gCustomDays');
+    if(box)box.innerHTML=customDaysHtml(+val('gSedute')||3,isCustom?readCustomDays():null);
     return;
   }
   if(act==='gen-sedute-change'){
+    window.__seduteManual=true;
     const panel=document.getElementById('gCustomSplit');
     if(panel&&!panel.classList.contains('hidden')){
       const prev=readCustomDays(),box=document.getElementById('gCustomDays');
@@ -2631,7 +2716,7 @@ document.addEventListener('change',e=>{
     return;
   }
   if(t.classList&&(t.classList.contains('gDayGruppo')||t.hasAttribute('data-gday-name'))){
-    activateCustomSplit();return;
+    window.__customSplitDirty=true;activateCustomSplit();return;
   }
   if(act==='client-struct-change'){
     document.getElementById('cNewStructWrap')?.classList.toggle('hidden',t.value!=='__new__');
