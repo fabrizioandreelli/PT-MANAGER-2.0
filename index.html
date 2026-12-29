@@ -162,6 +162,45 @@ button.chip:hover{border-color:var(--brand2);background:var(--brandSoft)}
   .modal .mb{padding:14px}
 }
 @media print{.sidebar,.mobbar,.topbar .row,.no-print,.theme-toggle{display:none!important}.main{padding:0;max-width:none}.card{box-shadow:none;border:0}}
+/* ---------- LOOK PIÙ ACCATTIVANTE ---------- */
+:root{
+  --glow2:radial-gradient(circle at 70% 10%,rgba(15,118,110,.12),transparent 45%);
+  --glass:rgba(255,255,255,.55);
+  --glassBorder:rgba(255,255,255,.75);
+}
+[data-theme="dark"]{
+  --glass:rgba(255,255,255,.08);
+  --glassBorder:rgba(255,255,255,.12);
+}
+.app{background-image:var(--glow),var(--glow2);background-attachment:fixed,fixed}
+.sidebar{background:var(--sidebar);backdrop-filter:saturate(180%) blur(12px);border-right:1px solid rgba(255,255,255,.12)}
+.card{
+  background:var(--glass);
+  border:1px solid var(--glassBorder);
+  box-shadow:0 4px 20px rgba(0,0,0,.04);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  animation:slideIn .35s ease both
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(15,23,42,.10);border-color:var(--brand2)}
+.item{
+  background:var(--glass);
+  border:1px solid var(--lineStrong);
+  transition:transform .15s,box-shadow .15s,border-color .15s
+}
+.item:hover{border-color:var(--brand2);box-shadow:0 6px 18px rgba(15,118,110,.10);transform:translateX(4px)}
+.btn.primary{background:linear-gradient(135deg,#0ea5a5 0%,#0f766e 60%,#0b5c56 100%);box-shadow:0 6px 18px rgba(15,118,110,.35)}
+.btn.primary:hover{filter:brightness(1.05);box-shadow:0 8px 24px rgba(15,118,110,.45)}
+.btn.green{background:linear-gradient(135deg,#22d3ee 0%,#14b8a6 50%,#0d9488 100%);box-shadow:0 6px 16px rgba(20,184,166,.32)}
+.btn.green:hover{filter:brightness(1.05)}
+.btn.danger{background:linear-gradient(135deg,#f87171 0%,#dc2626 60%,#991b1b 100%);color:#fff}
+.btn.outline{background:var(--input);border-color:var(--lineStrong)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.stat{background:var(--glass);border:1px solid var(--glassBorder)}
+.stat::before{background:linear-gradient(90deg,var(--brand2),#06b6d4,var(--blue))}
+.modal{background:var(--glass);border:1px solid var(--glassBorder);backdrop-filter:saturate(200%) blur(16px)}
+.theme-toggle{box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.topbar h2{background:linear-gradient(90deg,var(--ink),var(--brand2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 <script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -202,7 +241,12 @@ const bmi=(p,h)=>{p=parseFloat(p);h=parseFloat(h);if(!p||!h)return '';return (p/
 const phoneClean=p=>String(p||'').replace(/[^\d+]/g,'').replace(/^\+/,'');
 const phoneWa=p=>{let n=phoneClean(p);if(!n)return '';if(n.startsWith('00'))n=n.slice(2);if(n.length===9||n.length===10)if(!n.startsWith('39'))n='39'+n;return n};
 const DEFAULT_STRUCTURES=()=>[{id:'struct_personal_on_line',createdAt:now(),nome:'Personal On Line',indirizzo:'',citta:'',telefono:'',attrezzature:[],note:''}];
-const blankDB=()=>({version:1,createdAt:now(),updatedAt:now(),deviceName:'',clients:[],workouts:[],templates:[],deadlines:[],structures:DEFAULT_STRUCTURES(),customExercises:[],settings:{trainer:'',studio:'',phone:'',notePdf:''}});
+const blankDB=()=>({version:1,createdAt:now(),updatedAt:now(),deviceName:'',clients:[],workouts:[],templates:[],deadlines:[],structures:DEFAULT_STRUCTURES(),customExercises:[],settings:{trainer:'',studio:'',phone:'',notePdf:'',presets:{}}});
+const DEFAULT_PRESETS={
+  serie:['1','2','3','4','5'],
+  reps:['6-8','8-10','10-12','12-15','15-20','20+','AMRAP'],
+  recupero:['30"','45"','60"','90"','120"','180"']
+};
 
 function loadDB(){
   try{const raw=localStorage.getItem(KEY);if(!raw)return blankDB();const d=JSON.parse(raw);return normalizeDB(d)}
@@ -215,6 +259,9 @@ function normalizeDB(d){
   DEFAULT_STRUCTURES().forEach(s=>{if(!out.structures.some(x=>x.id===s.id||String(x.nome||'').toLowerCase()===s.nome.toLowerCase()))out.structures.unshift(s)});
   out.clients.forEach(c=>{if(!Array.isArray(c.valutazioni))c.valutazioni=[]});
   out.workouts.forEach(w=>{if(!Array.isArray(w.giorni))w.giorni=[];w.giorni.forEach(g=>{if(!Array.isArray(g.esercizi))g.esercizi=[]})});
+  const p=out.settings.presets||{};
+  for(const k of ['serie','reps','recupero'])if(!Array.isArray(p[k]))p[k]=DEFAULT_PRESETS[k];
+  out.settings.presets=p;
   return out;
 }
 let DB=loadDB();
@@ -421,6 +468,7 @@ const VIEWS=[
   {id:'workouts',ico:'📋',label:'Schede'},
   {id:'templates',ico:'🗂️',label:'Modelli'},
   {id:'structures',ico:'🏋️',label:'Strutture'},
+  {id:'presets',ico:'⚙️',label:'Preset'},
   {id:'settings',ico:'⚙️',label:'Backup'}
 ];
 let state={view:'dashboard',clientId:null,workoutId:null,editor:null,editorMode:null,templateMode:false,templateId:null,search:'',tplSearch:'',tplFormula:'',tplGiorni:'',tplSesso:'',filterScadenze:'tutte',clientFilter:'',structureFilter:'',returnView:'clients'};
@@ -490,6 +538,7 @@ function render(){
   else if(state.view==='workouts')m.innerHTML=(state.workoutId||state.editor)?viewEditor():viewWorkouts();
   else if(state.view==='templates')m.innerHTML=viewTemplates();
   else if(state.view==='structures')m.innerHTML=viewStructures();
+  else if(state.view==='presets')m.innerHTML=viewPresets();
   else if(state.view==='settings')m.innerHTML=viewSettings();
 }
 /* ============================ SCADENZE ============================ */
@@ -658,8 +707,7 @@ function viewClientDetail(){
     ${structureBlock(c)}
   </div>
   <div class="card"><h3>📜 Storico schede del cliente <span class="tag teal">${schede.length}</span>
-    <span class="spacer"></span><button class="btn sm primary" data-act="generate-for" data-id="${c.id}">⚡ Nuova scheda</button>
-    ${schede.length?`<button class="btn sm outline" data-act="progression-for" data-id="${c.id}">📈 Progressione mesociclo</button>`:''}</h3>
+    <span class="spacer"></span><button class="btn sm primary" data-act="new-workout-manual" data-id="${c.id}">✏️ Nuova scheda (manuale)</button></h3>
     <div class="small muted" style="margin-bottom:10px">In ordine cronologico inverso: tutte le schede create e assegnate, con le progressioni collegate.</div>
     <div class="list">${schede.length?schede.map(workoutHistoryRow).join(''):'<div class="empty">Nessuna scheda nello storico. Usa il generatore o assegna un modello.</div>'}</div></div>
   <div class="card"><h3>🔔 Scadenze collegate <button class="btn sm outline" data-act="add-deadline" data-client="${c.id}">＋ Aggiungi promemoria</button></h3>
@@ -1318,17 +1366,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shiftReps=(s,n)=>{const m=String(s||'').match(/^(\d+)\s*-\s*(\d+)$/);if(m)return `${+m[1]+n}-${+m[2]+n}`;const k=String(s||'').match(/^(\d+)$/);return k?String(+k[1]+n):String(s||'')};
 const primaryAtt=e=>{const a=ATTREZZATURE.find(x=>x.id===(e.att||[])[0]);return a?a.l:''};
 /* Tipi di scheda / split selezionabili */
-const GRUPPI_SPLIT=['Gambe','Push','Pull','Core','Cardio','Mobilità'];
-const SPLIT_TIPI=[
-  {id:'auto',l:'Automatico (in base alle sedute e al livello)',sedute:0},
-  {id:'fullbody',l:'Full Body',sedute:3},
-  {id:'pushpull',l:'Push / Pull',sedute:2},
-  {id:'ppl',l:'Push / Pull / Legs (PPL)',sedute:3},
-  {id:'upperlower',l:'Upper / Lower',sedute:4},
-  {id:'pplul',l:'5 giorni · PPL + Upper / Lower',sedute:5},
-  {id:'ppl2',l:'6 giorni · Push / Pull / Legs × 2',sedute:6},
-  {id:'custom',l:'Gruppi abbinati a scelta (personalizzato)',sedute:0}
-];
+const CATEGORIE_ESERCIZI=['Petto','Dorso','Spalle','Gambe','Bicipiti','Tricipiti','Polpacci','Core','Cardio','Mobilità'];
 function repeatSplit(base,sedute){
   const out=[];
   for(let i=0;i<sedute;i++){
@@ -1352,7 +1390,7 @@ function splitForConfig(cfg){
     const days=[];
     for(let i=0;i<sedute;i++){
       const d=cfg.customDays[i%cfg.customDays.length];
-      const groups=(d.groups||[]).filter(g=>GRUPPI_SPLIT.includes(g));
+      const groups=(d.groups||[]).filter(g=>CATEGORIE_ESERCIZI.includes(g));
       days.push([d.nome||('Giorno '+(i+1)),groups.length?groups:full]);
     }
     return days;
@@ -1749,7 +1787,7 @@ function workoutHistoryRow(w){
       <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}">📄 PDF</button>
       <button class="btn sm green" data-act="wa-workout" data-id="${w.id}">💬 Invia</button>
       <button class="btn sm outline" data-act="edit-workout" data-id="${w.id}">✏️</button>
-      <button class="btn sm outline" data-act="prog-from-workout" data-id="${w.id}">📈 Progr.</button>
+      <button class="btn sm danger" data-act="delete-workout" data-id="${w.id}">🗑️ Elimina</button>
     </div></div>`;
 }
 function viewWorkouts(){
@@ -1758,12 +1796,10 @@ function viewWorkouts(){
     const c=DB.clients.find(x=>x.id===w.clienteId);
     return !q||[w.titolo,w.obiettivo,c&&c.cognome,c&&c.nome].some(x=>String(x||'').toLowerCase().includes(q));
   }).sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||''));
-  return `<div class="topbar"><div><h2>Schede</h2><div class="sub">Genera, modifica, salva come modello, esporta PDF e invia su WhatsApp</div></div>
-    <div class="row"><button class="btn primary" data-act="gen-new">⚡ Genera scheda</button>
-      <button class="btn outline" data-act="gen-prog">📈 Progressione</button>
-      <button class="btn outline" data-act="assign-template">🗂️ Da modello</button></div></div>
+  return `<div class="topbar"><div><h2>Schede</h2><div class="sub">Crea, modifica, salva come modello, esporta PDF e invia su WhatsApp</div></div>
+    <div class="row"><button class="btn primary" data-act="new-workout-empty">✏️ Nuova scheda vuota</button><button class="btn outline" data-act="assign-template">🗂️ Da modello</button></div></div>
   <div class="search"><input class="i" id="wSearch" data-act="search-workouts" placeholder="🔍 Cerca scheda o cliente..." value="${esc(state.search)}"></div>
-  <div class="card"><div class="list">${list.length?list.map(workoutRow).join(''):'<div class="empty"><span class="em">📋</span>Nessuna scheda: usa «Genera scheda» per crearne una completa e poi modificarla a piacere.</div>'}</div></div>`;
+  <div class="card"><div class="list">${list.length?list.map(workoutRow).join(''):'<div class="empty"><span class="em">📋</span>Nessuna scheda: usa «Nuova scheda vuota» per crearne una manualmente.</div>'}</div></div>`;
 }
 
 /* ============================ EDITOR SCHEDA ============================ */
@@ -1816,6 +1852,49 @@ function viewEditor(){
     ${!tm?'<button class="btn green" data-act="wa-editor">💬 Invia WhatsApp</button>':''}
   </div>`;
 }
+function presetOptions(key){
+  const def=DEFAULT_PRESETS[key]||[];
+  const saved=(DB.settings.presets&&DB.settings.presets[key])||[];
+  const all=[...new Set([...def,...saved])];
+  return all.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+function gruppoDominanza(nome, gruppoAttuale){
+  const n=String(nome||'').toLowerCase();
+  const dettagliati=['Petto','Dorso','Spalle','Gambe','Bicipiti','Tricipiti','Polpacci','Core','Cardio','Mobilità'];
+  if(dettagliati.includes(gruppoAttuale)) return gruppoAttuale;
+  // Polpacci
+  if(/calf|polpacci|soleo/g.test(n)) return 'Polpacci';
+  // Cardio
+  if(/burpee|jumping jack|high knees|butt kick|skater|box jump|marching|step over|corrida|speed squat|pollicini|lateral hop|star jump/g.test(n)) return 'Cardio';
+  // Mobilità
+  if(/stretching|mobilit|cat-cow|open book|world|toe touch|pigeon|equilibrio|rotazioni|dislocate|band pull-apart|hip halo|windmill/g.test(n)) return 'Mobilità';
+  // Core
+  if(/plank|crunch|sit-up|leg raise|russian twist|hollow|bird dog|dead bug|ab wheel|v-up|mountain climber|bear crawl|crab walk|superman|russian|flutter|scissor|l-sit|atomic/g.test(n)) return 'Core';
+  // Gambe
+  if(/squat|affondo|leg press|hack|stacco|deadlift|hip thrust|leg extension|leg curl|glute|step up|box squat|wall sit|nordic|good morning|goblet|bulgaro|romanian|rack pull|goblet|pistol|shrimp|cossack|wall sit|box jump|leg press|hyperextension|back extension|abduction|adduction|kickback glute/g.test(n)) return 'Gambe';
+  // Bicipiti
+  if(/curl/g.test(n)) return 'Bicipiti';
+  // Tricipiti
+  if(/tricep|skullcrusher|french press|kickback|pushdown|extension|dip/g.test(n)) return 'Tricipiti';
+  // Spalle
+  if(/shoulder press|alzata|lateral raise|front raise|pike push-up|handstand|reverse pec deck|rear delt|y-fly|face pull/g.test(n)) return 'Spalle';
+  // Dorso
+  if(/lat pulldown|row|remata|pull-up|chin-up|shrug|upright row|inverted row|australian|scapular|angeli|y-t-w/g.test(n)) return 'Dorso';
+  // Petto
+  if(/push-up|panca|chest press|pec deck|fly|pullover/g.test(n)) return 'Petto';
+  return 'Gambe';
+}
+function eserciziPerGruppo(gruppo){
+  if(!gruppo)return allExercises();
+  return allExercises().filter(x=>gruppoDominanza(x.nome, x.gruppo)===gruppo);
+}
+function addPreset(key,val){
+  if(!val)return;
+  const p=DB.settings.presets||{serie:[],reps:[],recupero:[]};
+  if(!Array.isArray(p[key]))p[key]=[];
+  if(!p[key].includes(val))p[key].push(val);
+  DB.settings.presets=p;
+}
 function dayEditor(g,gi,total){
   return `<div class="card"><div class="row" style="margin-bottom:8px">
       <h3 style="margin:0">📅 Giorno ${gi+1}</h3><span class="spacer"></span>
@@ -1828,15 +1907,28 @@ function dayEditor(g,gi,total){
     </div>
     <label class="f">Note del giorno<textarea data-day-ed="note" data-day="${gi}" placeholder="Indicazioni su riscaldamento, metodo, recupero...">${esc(g.note||'')}</textarea></label>
     <div style="overflow:auto"><table class="table"><thead><tr>
-      <th style="width:26%">Esercizio</th><th style="width:12%">Gruppo muscolare</th><th style="width:9%">Serie</th><th style="width:12%">Reps / Tempo</th><th style="width:15%">Carico</th><th style="width:9%">Recup.</th><th>Note / Metodo</th><th class="no-print"></th>
+      <th style="width:14%">Gruppo</th><th style="width:30%">Esercizio</th><th style="width:10%">Serie</th><th style="width:12%">Reps</th><th style="width:16%">Carico</th><th style="width:10%">Recup.</th><th>Note / Metodo</th><th class="no-print"></th>
     </tr></thead><tbody>
+    <datalist id="dlSerie">${presetOptions('serie')}</datalist>
+    <datalist id="dlReps">${presetOptions('reps')}</datalist>
+    <datalist id="dlRecupero">${presetOptions('recupero')}</datalist>
       ${(g.esercizi||[]).map((e,ei)=>`<tr>
-        <td><input data-ex-ed="nome" data-day="${gi}" data-ex="${ei}" value="${esc(e.nome||'')}"><div class="small muted" style="padding-left:8px">${esc([e.gruppo,e.att,e.gruppoSerie].filter(Boolean).join(' · '))}</div></td>
-        <td><select data-ex-ed="gruppoMuscolare" data-day="${gi}" data-ex="${ei}" class="i" style="width:100%">${GRUPPI_MUSCOLARI.map(gm=>`<option ${e.gruppoMuscolare===gm?'selected':''}>${gm}</option>`).join('')}</select></td>
-        <td><input data-ex-ed="serie" data-day="${gi}" data-ex="${ei}" value="${esc(e.serie||'')}"></td>
-        <td><input data-ex-ed="reps" data-day="${gi}" data-ex="${ei}" value="${esc(e.reps||'')}"></td>
-        <td><input data-ex-ed="carico" data-day="${gi}" data-ex="${ei}" value="${esc(e.carico||'')}"></td>
-        <td><input data-ex-ed="recupero" data-day="${gi}" data-ex="${ei}" value="${esc(e.recupero||'')}"></td>
+        <td>
+          <select data-ex-ed="gruppoMuscolare" data-day="${gi}" data-ex="${ei}" class="i" style="width:100%">
+            ${GRUPPI_MUSCOLARI.map(gm=>`<option ${e.gruppoMuscolare===gm?'selected':''}>${gm}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <input data-ex-ed="nome" data-day="${gi}" data-ex="${ei}" list="dlEx${gi}${ei}" value="${esc(e.nome||'')}" placeholder="Nome esercizio">
+          <datalist id="dlEx${gi}${ei}">
+            ${eserciziPerGruppo(e.gruppoMuscolare).map(x=>`<option value="${esc(x.nome)}">`).join('')}
+          </datalist>
+          <div class="small muted" style="padding-left:4px">${esc(e.att||'')}${e.gruppoSerie?' · '+esc(e.gruppoSerie):''}</div>
+        </td>
+        <td><input data-ex-ed="serie" data-day="${gi}" data-ex="${ei}" list="dlSerie" value="${esc(e.serie||'')}" placeholder="Serie"></td>
+        <td><input data-ex-ed="reps" data-day="${gi}" data-ex="${ei}" list="dlReps" value="${esc(e.reps||'')}" placeholder="Reps"></td>
+        <td><input data-ex-ed="carico" data-day="${gi}" data-ex="${ei}" value="${esc(e.carico||'')}" placeholder="Carico"></td>
+        <td><input data-ex-ed="recupero" data-day="${gi}" data-ex="${ei}" list="dlRecupero" value="${esc(e.recupero||'')}" placeholder="Recup."></td>
         <td><input data-ex-ed="note" data-day="${gi}" data-ex="${ei}" value="${esc(e.note||'')}" placeholder="${esc(e.metodo||'')}"></td>
         <td class="no-print" style="white-space:nowrap">
           <button class="btn sm outline" data-act="ex-up" data-day="${gi}" data-ex="${ei}" title="Su">↑</button>
@@ -1845,8 +1937,8 @@ function dayEditor(g,gi,total){
         </td></tr>`).join('')}
     </tbody></table></div>
     <div class="row" style="margin-top:10px">
-      <button class="btn sm primary" data-act="pick-exercise" data-day="${gi}">＋ Aggiungi esercizio dal catalogo</button>
-      <button class="btn sm outline" data-act="add-custom-day-ex" data-day="${gi}">＋ Riga vuota</button>
+      <button class="btn sm primary" data-act="add-custom-day-ex" data-day="${gi}">＋ Aggiungi esercizio</button>
+      <button class="btn sm outline" data-act="add-empty-row" data-day="${gi}">＋ Riga vuota</button>
     </div>
   </div>`;
 }
@@ -1912,8 +2004,7 @@ function templateListHtml(){
 }
 function viewTemplates(){
   return `<div class="topbar"><div><h2>Modelli di schede</h2><div class="sub">Crea schemi riutilizzabili anche senza clienti in archivio, poi assegniali in un clic</div></div>
-    <div class="row"><button class="btn primary" data-act="gen-template">⚡ Genera modello</button>
-      <button class="btn outline" data-act="blank-template">＋ Schema da zero</button></div></div>
+  </div>
   <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Classificali per tipo (classica, circuito, full body...), numero di giorni e sesso (uomo/donna/unisex) e usa i filtri qui sotto per trovarli subito.</div>
   <div class="search">
     <input class="i" id="tplSearch" data-act="search-templates" placeholder="🔍 Cerca per nome, descrizione, obiettivo..." value="${esc(state.tplSearch)}">
@@ -1951,6 +2042,64 @@ function assignTemplateModal(tid){
     <div class="grid g2"><label class="f">Data inizio<input type="date" id="atStart" value="${addDays(today(),1)}"></label>
     <label class="f">Durata (settimane)<input type="number" id="atDur" min="1" max="24" value="4"></label></div>
     <div class="row"><button class="btn primary" data-act="confirm-assign-template" data-id="${t.id}">✅ Crea e assegna scheda</button><button class="btn outline" data-act="close-modal">Annulla</button></div>`);
+}
+
+/* ============================ PRESET SCHEDE ============================ */
+function viewPresets(){
+  const p=DB.settings.presets||{serie:[],reps:[],recupero:[]};
+  const gruppi=['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Gambe','Polpacci','Core','Cardio','Mobilità'];
+  const icone={Petto:'💪',Dorso:'🦾',Spalle:'🏋️‍♂️',Bicipiti:'💪',Tricipiti:'💪',Gambe:'🦵',Polpacci:'🦵',Core:'🧘',Cardio:'🏃',Mobilità:'🤸'};
+  const customByGruppo={};
+  gruppi.forEach(g=>customByGruppo[g]=[]);
+  (DB.customExercises||[]).forEach(e=>{
+    const g=e.gruppo||'Gambe';
+    if(customByGruppo[g])customByGruppo[g].push(e);else customByGruppo[g]=[e];
+  });
+  const colonne=gruppi.map(g=>{
+    const ex=customByGruppo[g]||[];
+    const nomiCustom=new Set(ex.map(e=>e.nome));
+    const allG=eserciziPerGruppo(g).filter(e=>!nomiCustom.has(e.nome));
+    return `<div class="preset-col">
+      <div class="preset-col-head">${icone[g]||'🏷️'} ${g} <span class="tag teal">${ex.length}</span></div>
+      <div class="preset-col-list">
+        ${ex.map(e=>`<div class="item preset-item" style="justify-content:space-between;align-items:center;padding:6px 10px;font-size:13px">
+          <div style="min-width:0">${esc(e.nome)}</div>
+          <button class="btn sm danger" data-act="preset-del-ex" data-id="${e.id}">✕</button>
+        </div>`).join('')||'<div class="empty small">Nessuno</div>'}
+      </div>
+      <div style="margin-top:8px">
+        <select class="i" id="ex-sel-${g}" style="width:100%;font-size:12px;padding:6px;margin-bottom:4px">
+          <option value="">-- scegli esercizio --</option>
+          ${allG.map(e=>`<option value="${esc(e.nome)}">${esc(e.nome)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="preset-col-add" style="margin-top:8px">
+        <input class="i" id="preset-ex-${g}" style="width:100%;font-size:12px;padding:6px" placeholder="Nuovo esercizio...">
+        <button class="btn sm primary" data-act="preset-add-ex" data-gruppo="${g}" style="width:100%;font-size:12px;padding:6px">+ Aggiungi</button>
+      </div>
+    </div>`;
+  }).join('');
+  const chipLista=(key,label)=>{
+    const vals=p[key]||[];
+    return `<div class="card">
+      <h3>${label} <span class="tag teal">${vals.length}</span></h3>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        ${vals.map((v,i)=>`<span class="chip">${esc(v)} <button class="btn sm danger" data-act="preset-del" data-key="${key}" data-idx="${i}" style="margin-left:6px">✕</button></span>`).join('')||'<div class="small muted">Nessuno</div>'}
+      </div>
+      <div class="row">
+        <input class="i" id="preset-${key}" style="max-width:160px" placeholder="${label.toLowerCase()}...">
+        <button class="btn sm primary" data-act="preset-add" data-key="${key}">Aggiungi</button>
+      </div>
+    </div>`;
+  };
+  return `<div class="topbar"><div><h2>Preset schede</h2><div class="sub">Valori rapidi e esercizi divisi per gruppo muscolare</div></div>
+    <div class="row"><button class="btn outline" data-act="nav" data-id="settings">← Impostazioni</button></div></div>
+    <div class="grid g3" style="margin-bottom:16px">${chipLista('serie','Serie')}${chipLista('reps','Ripetizioni')}${chipLista('recupero','Recupero')}</div>
+    <div class="card">
+      <h3>💪 Esercizi per gruppo muscolare</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">${colonne}</div>
+    </div>
+  `;
 }
 
 /* ============================ IMPOSTAZIONI / BACKUP ============================ */
@@ -2433,50 +2582,61 @@ document.addEventListener('click',async e=>{
         DB=blankDB();saveDB();go('dashboard');toast('Archivio svuotato')}break;
     }
 
-    /* --- GENERATORE --- */
-    case 'gen-new': generatorModal('nuova',state.clientId||'','',!DB.clients.length);break;
-    case 'gen-prog': generatorModal('progressione',state.clientId||'');break;
-    case 'gen-template': generatorModal('nuova','','',true);break;
-    case 'blank-template':{
-      state.editor={id:'',titolo:'Nuovo modello',clienteId:'',tipo:'nuova',formula:'classica',sesso:'unisex',stato:'bozza',
+    /* --- PRESET --- */
+    case 'preset-add':{
+      const key=el.dataset.key;
+      const val=document.getElementById('preset-'+key);
+      const v=val?val.value.trim():'';
+      if(!v){toast('Inserisci un valore','err');return}
+      addPreset(key,v);
+      saveDB();render();toast('Aggiunto','ok');break;
+    }
+    case 'preset-del':{
+      const key=el.dataset.key,idx=+el.dataset.idx;
+      const p=DB.settings.presets||{};
+      if(Array.isArray(p[key]))p[key].splice(idx,1);
+      DB.settings.presets=p;
+      saveDB();render();toast('Rimosso','ok');break;
+    }
+    case 'preset-del-ex':{
+      if(confirmDel('Rimuovere questo esercizio dal catalogo personalizzato?')){
+        DB.customExercises=(DB.customExercises||[]).filter(x=>x.id!==el.dataset.id);
+        saveDB();render();toast('Esercizio rimosso','ok');break;
+      }
+    }
+    case 'preset-add-ex':{
+      const g=el.dataset.gruppo;
+      const input=document.getElementById('preset-ex-'+g);
+      const v=input?input.value.trim():'';
+      if(!v){toast('Inserisci il nome dell\'esercizio','err');return}
+      if(!Array.isArray(DB.customExercises))DB.customExercises=[];
+      DB.customExercises.push({id:'cx_'+uid(),nome:v,gruppo:g,att:['bodyweight'],liv:[1,2,3],mode:Object.keys(M),avoid:[],custom:true});
+      input.value='';
+      saveDB();render();toast('Esercizio aggiunto a '+g,'ok');break;
+    }
+
+    case 'new-workout-empty':{
+      state.editor={id:'',clienteId:'',titolo:'',stato:'bozza',formula:'classica',sesso:'unisex',
         livello:'Intermedio',obiettivo:'ipertrofia',tempo:60,sedute:3,durataSettimane:4,
         dataInizio:addDays(today(),1),dataFine:addDays(today(),27),noteGenerali:'',avvisi:[],
         giorni:[{nome:'Giorno 1',focus:'',durata:60,note:'',esercizi:[]}]};
-      state.templateMode=true;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor,workoutId:null});
-      toast('Schema vuoto pronto: aggiungi giorni ed esercizi dal catalogo','ok');break;
+      state.templateMode=false;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor});
+      toast('Scheda vuota creata: seleziona il cliente, aggiungi giorni ed esercizi','ok');break;
     }
-    case 'generate-for': generatorModal('nuova',id);break;
-    case 'progression-for': generatorModal('progressione',id);break;
-    case 'prog-from-workout': generatorModal('progressione',state.editor?state.editor.clienteId:DB.workouts.find(w=>w.id===id)?.clienteId||'',id);break;
-    case 'editor-progression':{
-      const w=state.editor;
-      if(!w)return;
-      if(!DB.workouts.some(x=>x.id===w.id)){toast('Salva prima la scheda per creare una progressione','err');return}
-      generatorModal('progressione',w.clienteId||'',w.id);break;
+
+    /* --- GENERATORE --- */
+
+    case 'new-workout-manual':{
+      const c=DB.clients.find(x=>x.id===id);if(!c)return;
+      state.editor={id:'',clienteId:c.id,titolo:'',stato:'bozza',formula:'classica',sesso:c.sesso||'unisex',
+        livello:'Intermedio',obiettivo:'ipertrofia',tempo:60,sedute:3,durataSettimane:4,
+        dataInizio:addDays(today(),1),dataFine:addDays(today(),27),noteGenerali:'',avvisi:[],
+        giorni:[{nome:'Giorno 1',focus:'',durata:60,note:'',esercizi:[]}]};
+      state.templateMode=false;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor});
+      toast('Scheda vuota creata: aggiungi giorni ed esercizi manualmente','ok');break;
     }
-    case 'gday-all':case 'gday-none':{
-      window.__customSplitDirty=true;activateCustomSplit();
-      document.querySelectorAll(`.gDayGruppo[data-day="${el.dataset.day}"]`).forEach(x=>{x.checked=act==='gday-all'});break;
-    }
-    case 'split-quick': applyQuickCombo(el.dataset.combo);break;
-    case 'do-generate':{
-      const isProg=val('gTipo')==='progressione';
-      const custom=readCustomDays();
-      const haGruppi=!!window.__customSplitDirty&&custom.some(d=>d.groups&&d.groups.length);
-      const cfg={clienteId:val('gClient'),tipo:val('gTipo'),formula:isProg?'progressione':(val('gFormula')||'classica'),sesso:val('gSesso')||'unisex',
-        titolo:val('gTitolo').trim(),note:val('gNote').trim(),varianteEsercizi:isProg?(val('gVar')||'auto'):'auto',
-        progressioneDaId:isProg?val('gBase'):'',settimana:isProg?+val('gSett'):0,fase:isProg?val('gFase'):'',
-        livello:isProg?(val('gLiv')||'Intermedio'):val('gLiv'),obiettivo:isProg?(window.__objManual?val('gObj'):''):val('gObj'),
-        tempo:+(val('gTempo')||60),attrezzature:[...document.querySelectorAll('.gAtt:checked')].map(x=>x.value),
-        metodi:[...document.querySelectorAll('.gMet:checked')].map(x=>x.value),
-        split:haGruppi?'custom':(val('gSplit')||'auto'),customDays:haGruppi?custom:[],
-        sedute:+val('gSedute')||3,durataSettimane:+val('gDurata')||4,dataInizio:val('gInizio')||addDays(today(),1)};
-      if(isProg&&!cfg.progressioneDaId){toast('Seleziona una scheda di partenza per la progressione','err');return}
-      const w=generateWorkout(cfg);
-      if(w.error){toast(w.error,'err');return}
-      closeModal();state.editor=w;state.workoutId=null;state.previewId=null;state.templateMode=!cfg.clienteId&&!isProg;go('workouts',{editor:w});
-      toast(w.avvisi&&w.avvisi.length?'Scheda generata · verifica gli avvisi in alto':(state.templateMode?'Modello generato: personalizzalo e salvalo':'Scheda generata: ora puoi modificarla liberamente'),'ok');break;
-    }
+
+
 
     /* --- SCHEDE / EDITOR --- */
     case 'open-workout':{
@@ -2491,6 +2651,21 @@ document.addEventListener('click',async e=>{
     case 'save-editor':{
       const w=state.editor;if(!w)return;
       if(!(w.titolo||'').trim())w.titolo=state.templateMode?'Nuovo modello':'Scheda di allenamento';
+      // Nuovi esercizi usati -> catalogo personalizzato (così li ritrovi nelle prossime schede)
+      const catalogoNomi=new Set(allExercises().map(x=>x.nome));
+      (w.giorni||[]).forEach(g=>(g.esercizi||[]).forEach(e=>{
+        if(e.nome&&e.nome.trim()&&!catalogoNomi.has(e.nome.trim())){
+          DB.customExercises.push({id:'cx_'+uid(),nome:e.nome.trim(),gruppo:e.gruppoMuscolare||'',att:['bodyweight'],liv:[1,2,3],mode:Object.keys(M),avoid:[],custom:true});
+          catalogoNomi.add(e.nome.trim());
+        }
+      }));
+      // Preset serie/reps/recupero aggiornati con i valori usati in questa scheda
+      const pres=DB.settings.presets||{serie:[],reps:[],recupero:[]};
+      const addP=(arr,val)=>{if(val&&!arr.includes(val))arr.push(val)};
+      (w.giorni||[]).forEach(g=>(g.esercizi||[]).forEach(e=>{
+        addP(pres.serie,e.serie);addP(pres.reps,e.reps);addP(pres.recupero,e.recupero);
+      }));
+      DB.settings.presets=pres;
       if(state.templateMode){
         const t=JSON.parse(JSON.stringify(w));
         t.nome=(w.titolo||'Modello').trim();t.clienteId='';t.stato='bozza';
@@ -2530,6 +2705,9 @@ document.addEventListener('click',async e=>{
     }
     case 'add-custom-day-ex':{
       state.editor.giorni[+el.dataset.day].esercizi.push({nome:'',gruppo:'',att:'',serie:'3',reps:'10-12',carico:'',recupero:'60"',tempo:'',note:'',gruppoSerie:'',metodo:''});render();break;
+    }
+    case 'add-empty-row':{
+      state.editor.giorni[+el.dataset.day].esercizi.push({nome:'',gruppo:'',att:'',serie:'',reps:'',carico:'',recupero:'',tempo:'',note:'',gruppoSerie:'',metodo:''});render();break;
     }
     case 'pick-exercise': catalogPicker(+el.dataset.day);break;
     case 'add-pick-ex':{
@@ -2749,6 +2927,21 @@ document.addEventListener('change',e=>{
   }
   if(act==='pick-filter'){window.__pick.f.gruppo=t.value;document.getElementById('pickList').innerHTML=pickListHtml();return}
   if(act==='pick-att'){window.__pick.f.att=t.value;document.getElementById('pickList').innerHTML=pickListHtml();return}
+  if(t.id&&t.id.startsWith('ex-sel-')){
+    const g=t.id.slice(8);
+    const v=t.value.trim();
+    if(!v)return;
+    const ex=allExercises().find(x=>x.nome===v&&gruppoDominanza(x.nome,x.gruppo)===g);
+    if(!ex)return;
+    if((DB.customExercises||[]).some(x=>x.nome===v&&x.gruppo===g)){t.value='';render();return;}
+    if(!Array.isArray(DB.customExercises))DB.customExercises=[];
+    DB.customExercises.push({id:'cx_'+uid(),nome:v,gruppo:g,att:ex.att||['bodyweight'],liv:ex.liv||[1,2,3],mode:ex.mode||Object.keys(M),avoid:ex.avoid||[],custom:true});
+    saveDB();
+    t.value='';
+    render();
+    toast('Aggiunto a '+g,'ok');
+    return;
+  }
   if(t.dataset.ed&&state.editor){
     state.editor[t.dataset.ed]=t.value;
     if(t.dataset.ed==='dataInizio'||t.dataset.ed==='durataSettimane'){
@@ -2758,7 +2951,7 @@ document.addEventListener('change',e=>{
     }
   }
   if(t.dataset.dayEd&&state.editor){const g=state.editor.giorni[+t.dataset.day];if(g)g[t.dataset.dayEd]=t.value}
-  if(t.dataset.exEd&&state.editor){const e=state.editor.giorni[+t.dataset.day]?.esercizi[+t.dataset.ex];if(e)e[t.dataset.exEd]=t.value}
+  if(t.dataset.exEd&&state.editor){const e=state.editor.giorni[+t.dataset.day]?.esercizi[+t.dataset.ex];if(e){e[t.dataset.exEd]=t.value;if(t.dataset.exEd==='gruppoMuscolare')render();if(['serie','reps','recupero'].includes(t.dataset.exEd)){addPreset(t.dataset.exEd,t.value);saveDB();render();}}}
 });
 document.getElementById('importFile').addEventListener('change',e=>{if(e.target.files[0])importBackup(e.target.files[0])});
 document.getElementById('importCsvFile').addEventListener('change',e=>{if(e.target.files[0])importClientsCSV(e.target.files[0])});
