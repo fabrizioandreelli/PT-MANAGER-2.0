@@ -1,0 +1,7 @@
+# Dati personali / backup (NON pubblicare su GitHub)
+BACKUP PT MANAGER.json
+*.json
+
+# Note locali
+app-personal-training-su-drive.md
+LEGGIMI_PT_Manager.txt
