@@ -423,7 +423,7 @@ const VIEWS=[
   {id:'structures',ico:'🏋️',label:'Strutture'},
   {id:'settings',ico:'⚙️',label:'Backup'}
 ];
-let state={view:'dashboard',clientId:null,workoutId:null,editor:null,editorMode:null,templateMode:false,templateId:null,search:'',filterScadenze:'tutte',clientFilter:'',structureFilter:'',returnView:'clients'};
+let state={view:'dashboard',clientId:null,workoutId:null,editor:null,editorMode:null,templateMode:false,templateId:null,search:'',tplSearch:'',tplFormula:'',tplGiorni:'',tplSesso:'',filterScadenze:'tutte',clientFilter:'',structureFilter:'',returnView:'clients'};
 
 function toast(msg,type=''){
   const el=document.createElement('div');el.className='toast '+type;el.textContent=msg;
@@ -607,9 +607,10 @@ function viewClientDetail(){
   const sc=allDeadlines().filter(d=>d.clienteId===c.id);
   const ult=vals[0];
   return `<div class="topbar"><div><h2>${esc(c.cognome)} ${esc(c.nome)} ${c.pianoPlus?'<span class="tag plus">PIANO PLUS</span>':''}</h2>
-    <div class="sub">${c.dataNascita?fmtDate(c.dataNascita)+' · '+eta(c.dataNascita)+' anni':''}${c.telefono?' · '+esc(c.telefono):''}${c.email?' · '+esc(c.email):''}</div></div>
+    <div class="sub">${c.dataNascita?fmtDate(c.dataNascita)+' · '+eta(c.dataNascita)+' anni':''}${c.sesso==='uomo'?' · 👨 Uomo':c.sesso==='donna'?' · 👩 Donna':''}${c.telefono?' · '+esc(c.telefono):''}${c.email?' · '+esc(c.email):''}</div></div>
     <div class="row"><button class="btn outline" data-act="back-clients">← Clienti</button>
       <button class="btn outline" data-act="edit-client" data-id="${c.id}">✏️ Modifica</button>
+      <button class="btn danger" data-act="del-client" data-id="${c.id}">🗑️ Elimina</button>
       <button class="btn outline" data-act="assign-structure" data-id="${c.id}">🏋️ ${c.strutturaNome?'Cambia struttura':'Assegna struttura'}</button>
       <button class="btn outline" data-act="pdf-client" data-id="${c.id}">📄 PDF scheda cliente</button>
       ${c.telefono?`<button class="btn green" data-act="wa-client" data-id="${c.id}">💬 WhatsApp</button>`:''}</div></div>
@@ -821,6 +822,7 @@ function clientForm(c){
     <label class="f">Data di nascita<input type="date" id="cNascita" value="${esc(x.dataNascita||'')}"></label>
     <label class="f">Telefono<input id="cTel" value="${esc(x.telefono||'')}" placeholder="+39 333 1234567"></label>
     <label class="f">Email<input type="email" id="cMail" value="${esc(x.email||'')}" placeholder="nome@email.it"></label>
+    <label class="f">Sesso<select id="cSesso"><option value="">Non specificato</option><option value="uomo" ${x.sesso==='uomo'?'selected':''}>Uomo</option><option value="donna" ${x.sesso==='donna'?'selected':''}>Donna</option></select></label>
     <label class="f">Livello<select id="cLivello"><option value="">Non specificato</option>${['Principiante','Intermedio','Avanzato'].map(l=>`<option ${x.livello===l?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="f">Obiettivo principale<input id="cObiettivo" value="${esc(x.obiettivo||'')}" placeholder="Es. Dimagrimento, ipertrofia, forza..."></label>
     <div id="cProssValWrap" class="${x.pianoPlus?'':'hidden'}"><label class="f">Prossima valutazione (Piano Plus)<input type="date" id="cProssVal" value="${esc(x.prossimaValutazione||'')}"></label></div>
@@ -842,7 +844,7 @@ function clientForm(c){
     <label class="f">Scadenza Piano Plus<input type="date" id="cPlusScad" value="${esc(x.pianoPlusScadenza||'')}"></label>
   </div>
   <label class="f">Note / altro (preferenze, disponibilità, alimentazione...)<textarea id="cNote">${esc(x.note||'')}</textarea></label>
-  <div class="row"><button class="btn primary" data-act="save-client" data-id="${x.id||''}">💾 Salva cliente</button><button class="btn outline" data-act="close-modal">Annulla</button></div>`;
+  <div class="row"><button class="btn primary" data-act="save-client" data-id="${x.id||''}">💾 Salva cliente</button><button class="btn outline" data-act="close-modal">Annulla</button>${x.id?`<span class="spacer"></span><button class="btn danger" data-act="del-client" data-id="${x.id}">🗑️ Elimina cliente</button>`:''}</div>`;
 }
 function valForm(c,v){
   const x=v||{};
@@ -882,6 +884,17 @@ const METODI=[
   {id:'isometrica',l:'Pausa isometrica'},
   {id:'lineare',l:'Progressione lineare'}
 ];
+const SESSI=[{id:'unisex',l:'Unisex (uomo e donna)'},{id:'uomo',l:'Uomo'},{id:'donna',l:'Donna'}];
+const FORMULE_SCHEDA=[
+  {id:'classica',l:'Classica (serie × ripetizioni)'},
+  {id:'circuito',l:'Circuito'},
+  {id:'fullbody',l:'Full Body'},
+  {id:'metodi',l:'Metodi misti (superserie, triset...)'},
+  {id:'personalizzata',l:'Personalizzata / da editor'}
+];
+const fmtSesso=s=>(SESSI.find(x=>x.id===(s||'unisex'))||SESSI[0]).l;
+const fmtFormula=f=>f==='progressione'?'Progressione':(FORMULE_SCHEDA.find(x=>x.id===f)||{l:'Classica'}).l;
+const formulaOptions=cur=>FORMULE_SCHEDA.map(f=>`<option value="${f.id}" ${(cur||'classica')===f.id?'selected':''}>${esc(f.l)}</option>`).join('')+(cur==='progressione'?'<option value="progressione" selected>📈 Progressione</option>':'');
 const M={i:'ipertofia',d:'dimagrimento',f:'forza',r:'resistenza',t:'tonificazione',m:'mobilità',p:'performance'};
 const AR={g:'ginocchio',s:'spalla',l:'lombare',p:'polso',c:'caviglia',a:'anca',n:'cervicale',z:'impatto'};
 const AREA_RULES=[
@@ -1434,8 +1447,12 @@ function generateWorkout(cfg){
   const prof=OBIETTIVI[cfg.obiettivo]||OBIETTIVI.ipertrofia;
   const liv=cfg.livello==='Principiante'?1:cfg.livello==='Avanzato'?3:2;
   const att=(cfg.attrezzature&&cfg.attrezzature.length)?cfg.attrezzature:['bodyweight'];
-  const metodi=(cfg.metodi&&cfg.metodi.length)?cfg.metodi:prof.methods;
-  const tempo=+cfg.tempo||60, sedute=clamp(+cfg.sedute||3,1,6);
+  const formula=cfg.formula||'classica', sesso=cfg.sesso||(cliente.sesso==='uomo'||cliente.sesso==='donna'?cliente.sesso:'unisex');
+  const sessoTag=sesso==='unisex'?'':(sesso==='uomo'?'Uomo · ':'Donna · ');
+  const metodi=(cfg.metodi&&cfg.metodi.length)?cfg.metodi:(formula==='circuito'?['circuito']:formula==='classica'?['piramidale','lineare']:prof.methods);
+  const noCustom=!cfg.customDays||!cfg.customDays.some(d=>d.groups&&d.groups.length);
+  const splitCfg=(formula==='fullbody'&&noCustom)?'fullbody':(cfg.split||'auto');
+  const tempo=+cfg.tempo||60, sedute=clamp((formula==='fullbody'&&noCustom)?3:(+cfg.sedute||3),1,6);
   const durata=clamp(+cfg.durataSettimane||4,1,12);
   const avoid=detectAreas([cliente.problematiche,cfg.note].join(' '));
 
@@ -1474,8 +1491,9 @@ function generateWorkout(cfg){
     if(avoid.length)changes.push('Problematiche rilevate: verifica gli esercizi con il cliente prima della consegna');
     return {
       id:uid(),createdAt:now(),
-      clienteId:cfg.clienteId,titolo:cfg.titolo||`${base.titolo} · Progressione S${sett}`,
+      clienteId:cfg.clienteId,titolo:cfg.titolo||`${sessoTag}${base.titolo} · Progressione S${sett}`,
       tipo:'progressione',progressioneDaId:base.id,progressioneNote:changes.join('\n'),
+      formula:cfg.formula||'progressione',sesso:cfg.sesso||base.sesso||sesso,
       livello:cfg.livello||base.livello,obiettivo:cfg.obiettivo||base.obiettivo,tempo:cfg.tempo||base.tempo,
       attrezzature:att,metodi:cfg.metodi||base.metodi,sedute,
       durataSettimane:durata,dataInizio,dataFine:addDays(dataInizio,7*durata-1),
@@ -1498,9 +1516,9 @@ function generateWorkout(cfg){
   if(pool.length<12)avvisi.push('Alcune problematiche hanno ridotto il catalogo disponibile: controlla la scheda prima di assegnarla.');
   const maxEx=clamp(Math.round(tempo/10),3,9);
   const usage={};
-  const split=splitForConfig(cfg);
-  const splitMeta=SPLIT_TIPI.find(x=>x.id===cfg.split)||SPLIT_TIPI[0];
-  const splitLabel=cfg.split==='custom'?'Gruppi a scelta':splitMeta.l;
+  const split=splitForConfig({...cfg,split:splitCfg,sedute});
+  const splitMeta=SPLIT_TIPI.find(x=>x.id===splitCfg)||SPLIT_TIPI[0];
+  const splitLabel=splitCfg==='custom'?'Gruppi a scelta':splitMeta.l;
   const giorni=split.map(([nome,groups],di)=>{
     const gruppiMappati=groups.map(g=>MAPPA_GRUPPO_MUSCOLO[g]||g);
     const es=pickExercises(chosenPool,chosenPool,gruppiMappati,maxEx,usage).map(e=>({nome:e.nome,gruppo:e.gruppo,gruppoMuscolare:groups.length===1?groups[0]:e.gruppo,att:primaryAtt(e),serie:3,reps:prof.reps,carico:'',recupero:prof.rest,tempo:prof.tempo,note:'',gruppoSerie:'',metodo:''}));
@@ -1515,13 +1533,13 @@ function generateWorkout(cfg){
   const dataInizio=cfg.dataInizio||addDays(today(),1);
   return {
     id:uid(),createdAt:now(),
-    clienteId:cfg.clienteId,titolo:cfg.titolo||`${prof.l} · ${splitLabel} · ${tempo} min`,
+    clienteId:cfg.clienteId,titolo:cfg.titolo||`${sessoTag}${fmtFormula(formula).split(' ')[0]} · ${prof.l} · ${splitLabel} · ${tempo} min`,
     tipo:'nuova',progressioneDaId:'',progressioneNote:'',
-    split:cfg.split||'auto',splitLabel,
+    formula,sesso,split:splitCfg,splitLabel,
     livello:cfg.livello,obiettivo:cfg.obiettivo,tempo,attrezzature:att,metodi,
     sedute,durataSettimane:durata,dataInizio,dataFine:addDays(dataInizio,7*durata-1),
     dataCreazione:now(),aggiornato:now(),stato:'bozza',
-    noteGenerali:`Focus: ${prof.focus}\nMetodologia: ${metodi.map(m=>(METODI.find(x=>x.id===m)||{l:m}).l).join(', ')}\nCardio consigliato: ${prof.cardio}${cfg.note?'\nNote: '+cfg.note:''}`,
+    noteGenerali:`Tipo modello: ${fmtFormula(formula)} · Destinatario: ${fmtSesso(sesso)}\nFocus: ${prof.focus}\nMetodologia: ${metodi.map(m=>(METODI.find(x=>x.id===m)||{l:m}).l).join(', ')}\nCardio consigliato: ${prof.cardio}${cfg.note?'\nNote: '+cfg.note:''}`,
     avvisi,giorni
   };
 }
@@ -1579,11 +1597,14 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
   const clients=DB.clients.slice().sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
   const cid=isTemplate?'':(clientId||(clients[0]?clients[0].id:''));
   const cWouts=cid?DB.workouts.filter(w=>w.clienteId===cid):DB.workouts;
+  const selC=clients.find(c=>c.id===cid);
+  const defSesso=selC&&(selC.sesso==='uomo'||selC.sesso==='donna')?selC.sesso:'unisex';
+  window.__sessoManual=false;
   const isProg=mode==='progressione';
   modal(isProg?'Progressione di un mesociclo':(isTemplate?'Generatore di modelli (senza cliente)':'Generatore di schede'),`
     ${isTemplate?'<div class="note">🗂️ <b>Modalità modello</b>: genera uno schema riutilizzabile senza dover prima inserire un cliente. Potrai salvarlo come modello e assegnarlo in seguito.</div>':''}
     ${DB.customExercises&&DB.customExercises.length?`<div class="small muted" style="margin-bottom:10px">Catalogo attivo: ${allExercises().length} esercizi (inclusi ${DB.customExercises.length} personalizzati)</div>`:`<div class="small muted" style="margin-bottom:10px">Catalogo attivo: ${allExercises().length} esercizi · corpo libero, macchine isotoniche, cavi, manubri, bilanciere e altro</div>`}
-    <div class="grid g2">
+    <div class="grid g3">
       <label class="f">Cliente${isTemplate?' (facoltativo)':''}<select id="gClient" data-act="gen-client-change">
         <option value="" ${!cid?'selected':''}>— Nessun cliente · genera come modello —</option>
         ${clients.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.cognome+' '+c.nome)}${c.strutturaNome?' · '+esc(c.strutturaNome):''}</option>`).join('')}
@@ -1592,6 +1613,7 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
         <option value="nuova" ${!isProg?'selected':''}>🆕 Scheda nuova</option>
         <option value="progressione" ${isProg?'selected':''}>📈 Progressione di un mesociclo</option>
       </select></label>
+      <label class="f">Sesso / destinatario<select id="gSesso" data-act="gen-sesso-change">${SESSI.map(s=>`<option value="${s.id}" ${defSesso===s.id?'selected':''}>${esc(s.l)}</option>`).join('')}</select></label>
     </div>
     <div id="gProgBox" class="${isProg?'':'hidden'}">
       <div class="grid g3">
@@ -1602,8 +1624,11 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
       <div class="note">La progressione parte dalla scheda selezionata, mantiene gli esercizi e applica automaticamente le variazioni di serie, ripetizioni e carico. Potrai modificarla liberamente dopo la generazione.</div>
     </div>
     <div id="gNewBox" class="${isProg?'hidden':''}">
-      <div class="grid g3">
+      <div class="grid g2">
+        <label class="f">Tipo modello / formula<select id="gFormula" data-act="gen-formula-change">${formulaOptions('classica')}</select></label>
         <label class="f">Livello<select id="gLiv"><option>Principiante</option><option selected>Intermedio</option><option>Avanzato</option></select></label>
+      </div>
+      <div class="grid g2">
         <label class="f">Obiettivo<select id="gObj">${Object.entries(OBIETTIVI).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select></label>
         <label class="f">Tempo a disposizione (min)<select id="gTempo"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="75">75 min</option><option value="90">90 min</option><option value="120">120 min</option></select></label>
       </div>
@@ -1633,7 +1658,7 @@ function workoutRow(w){
   return `<div class="item" data-act="open-workout" data-id="${w.id}">
     <div class="av">📋</div>
     <div style="min-width:0"><div class="t">${esc(w.titolo)} ${tagTipo} ${tagStato}</div>
-      <div class="d">${c?esc(c.cognome+' '+c.nome):'Senza cliente'} · ${(w.giorni||[]).length} giorni · ${esc(w.obiettivo||'')} · ${w.dataInizio?fmtDate(w.dataInizio)+' → '+fmtDate(w.dataFine):''}</div></div>
+      <div class="d">${c?esc(c.cognome+' '+c.nome):'Senza cliente'} · ${(w.giorni||[]).length} giorni${w.formula?' · '+esc(fmtFormula(w.formula).split(' ')[0]):''}${w.sesso&&w.sesso!=='unisex'?' · '+(w.sesso==='uomo'?'👨 Uomo':'👩 Donna'):''} · ${esc(OBIETTIVI[w.obiettivo]?OBIETTIVI[w.obiettivo].l:(w.obiettivo||''))} · ${w.dataInizio?fmtDate(w.dataInizio)+' → '+fmtDate(w.dataFine):''}</div></div>
     <div class="right no-print">
       <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}" title="PDF">📄</button>
       ${c&&c.telefono?`<button class="btn sm green" data-act="wa-workout" data-id="${w.id}" title="WhatsApp">💬</button>`:''}
@@ -1696,6 +1721,10 @@ function viewEditor(){
       <label class="f">Fine<input type="date" data-ed="dataFine" value="${esc(w.dataFine||'')}"></label>
       <label class="f">Livello<select data-ed="livello">${['Principiante','Intermedio','Avanzato'].map(l=>`<option ${w.livello===l?'selected':''}>${l}</option>`).join('')}</select></label>
       <label class="f">Obiettivo<input data-ed="obiettivo" value="${esc(w.obiettivo||'')}"></label>
+    </div>
+    <div class="grid g2">
+      <label class="f">Tipo modello / formula<select data-ed="formula">${formulaOptions(w.formula)}</select></label>
+      <label class="f">Sesso / destinatario<select data-ed="sesso">${SESSI.map(s=>`<option value="${s.id}" ${(w.sesso||'unisex')===s.id?'selected':''}>${esc(s.l)}</option>`).join('')}</select></label>
     </div>
     <div class="grid g3">
       <label class="f">Tempo / seduta (min)<input type="number" data-ed="tempo" value="${esc(w.tempo||'')}"></label>
@@ -1782,22 +1811,66 @@ function pickListHtml(){
       ${e.custom?`<button class="btn sm danger" data-act="del-custom-ex" data-exid="${e.id}">✕</button>`:''}</div></div>`).join(''):'<div class="empty">Nessun esercizio trovato</div>');
 }
 /* ============================ MODELLI ============================ */
+function templateRow(t){
+  const f=t.formula||(t.tipo==='progressione'?'progressione':'classica');
+  const nG=(t.giorni||[]).length;
+  const fTag=`<span class="tag teal">${esc(fmtFormula(f).split(' ')[0])}</span>`;
+  const s=t.sesso||'unisex';
+  const sTag=s==='unisex'?'<span class="tag">Unisex</span>':`<span class="tag ${s==='donna'?'plus':'blue'}">${s==='uomo'?'👨 Uomo':'👩 Donna'}</span>`;
+  const gTag=`<span class="tag">${nG} giorn${nG===1?'o':'i'}</span>`;
+  return `<div class="item" style="cursor:default">
+    <div class="av">🗂️</div>
+    <div style="min-width:0"><div class="t">${esc(t.nome)} ${fTag} ${sTag} ${gTag}</div>
+      <div class="d">${esc(OBIETTIVI[t.obiettivo]?OBIETTIVI[t.obiettivo].l:(t.obiettivo||'Obiettivo non impostato'))}${t.livello?' · '+esc(t.livello):''}${t.descrizione?' · '+esc(t.descrizione):''}</div></div>
+    <div class="right no-print"><button class="btn sm primary" data-act="use-template" data-id="${t.id}">➡️ Assegna a cliente</button>
+      <button class="btn sm outline" data-act="edit-template" data-id="${t.id}">✏️ Modifica</button>
+      <button class="btn sm danger" data-act="del-template" data-id="${t.id}">✕</button></div></div>`;
+}
+function templateListHtml(){
+  const q=state.tplSearch.trim().toLowerCase();
+  const list=DB.templates.filter(t=>{
+    if(state.tplFormula){
+      const f=t.formula||(t.tipo==='progressione'?'progressione':'classica');
+      if(f!==state.tplFormula)return false;
+    }
+    if(state.tplGiorni&&String((t.giorni||[]).length)!==state.tplGiorni)return false;
+    if(state.tplSesso&&(t.sesso||'unisex')!==state.tplSesso)return false;
+    return !q||[t.nome,t.descrizione,t.obiettivo,t.livello,fmtFormula(t.formula),fmtSesso(t.sesso)].some(x=>String(x||'').toLowerCase().includes(q));
+  }).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  const active=!!(state.tplSearch||state.tplFormula||state.tplGiorni||state.tplSesso);
+  return `<div class="small muted" style="margin-bottom:8px">${list.length} modell${list.length===1?'o':'i'}${active?' di '+DB.templates.length:''}${active?' · <button type="button" class="btn sm outline" data-act="tpl-clear-filters">Azzera filtri</button>':''}</div>`+
+    (list.length?`<div class="list">${list.map(templateRow).join('')}</div>`:'<div class="empty"><span class="em">🗂️</span>Nessun modello corrisponde ai filtri selezionati.</div>');
+}
 function viewTemplates(){
   return `<div class="topbar"><div><h2>Modelli di schede</h2><div class="sub">Crea schemi riutilizzabili anche senza clienti in archivio, poi assegniali in un clic</div></div>
     <div class="row"><button class="btn primary" data-act="gen-template">⚡ Genera modello</button>
       <button class="btn outline" data-act="blank-template">＋ Schema da zero</button></div></div>
-  <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Quando avrai un cliente, usa «Assegna a cliente» per trasformarli in una scheda con date di inizio/fine.</div>
-  <div class="card"><div class="list">${DB.templates.length?DB.templates.map(t=>`<div class="item" style="cursor:default">
-    <div class="av">🗂️</div>
-    <div style="min-width:0"><div class="t">${esc(t.nome)}</div>
-      <div class="d">${(t.giorni||[]).length} giorni · ${esc(t.obiettivo||'')} · ${esc(t.livello||'')} · ${esc(t.descrizione||'')}</div></div>
-    <div class="right no-print"><button class="btn sm primary" data-act="use-template" data-id="${t.id}">➡️ Assegna a cliente</button>
-      <button class="btn sm outline" data-act="edit-template" data-id="${t.id}">✏️ Modifica</button>
-      <button class="btn sm danger" data-act="del-template" data-id="${t.id}">✕</button></div></div>`).join(''):'<div class="empty"><span class="em">🗂️</span>Nessun modello: clicca «Genera modello» per creare il primo schema, anche senza clienti.</div>'}</div></div>`;
+  <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Classificali per tipo (classica, circuito, full body...), numero di giorni e sesso (uomo/donna/unisex) e usa i filtri qui sotto per trovarli subito.</div>
+  <div class="search">
+    <input class="i" id="tplSearch" data-act="search-templates" placeholder="🔍 Cerca per nome, descrizione, obiettivo..." value="${esc(state.tplSearch)}">
+    <select class="i" style="flex:0 1 210px;min-width:160px" data-act="filter-tpl-formula">
+      <option value="">Tipo: tutti</option>
+      ${FORMULE_SCHEDA.map(f=>`<option value="${f.id}" ${state.tplFormula===f.id?'selected':''}>${esc(f.l)}</option>`).join('')}
+      <option value="progressione" ${state.tplFormula==='progressione'?'selected':''}>📈 Progressione</option>
+    </select>
+    <select class="i" style="flex:0 1 135px;min-width:115px" data-act="filter-tpl-giorni">
+      <option value="">Giorni: tutti</option>
+      ${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${state.tplGiorni===String(n)?'selected':''}>${n} giorn${n===1?'o':'i'}</option>`).join('')}
+    </select>
+    <select class="i" style="flex:0 1 175px;min-width:140px" data-act="filter-tpl-sesso">
+      <option value="">Sesso: tutti</option>
+      ${SESSI.map(s=>`<option value="${s.id}" ${state.tplSesso===s.id?'selected':''}>${esc(s.l)}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card"><div id="tplList">${templateListHtml()}</div></div>`;
 }
 function saveTemplateModal(w){
   modal('Salva come modello',`
     <label class="f">Nome modello<input id="tNome" value="${esc(w.titolo||'')}"></label>
+    <div class="grid g2">
+      <label class="f">Tipo modello / formula<select id="tFormula">${formulaOptions(w.formula)}</select></label>
+      <label class="f">Sesso / destinatario<select id="tSesso">${SESSI.map(s=>`<option value="${s.id}" ${(w.sesso||'unisex')===s.id?'selected':''}>${esc(s.l)}</option>`).join('')}</select></label>
+    </div>
     <label class="f">Descrizione / utilizzo<textarea id="tDesc" placeholder="Es. Full body principiante 3 volte a settimana, 45 min..."></textarea></label>
     <div class="row"><button class="btn primary" data-act="confirm-save-template">💾 Salva modello</button><button class="btn outline" data-act="close-modal">Annulla</button></div>`,
     {onOpen:()=>{window.__tplSource=w}});
@@ -2155,12 +2228,24 @@ document.addEventListener('click',async e=>{
         sid=st.id;
       }
       const plus=checked('cPlus');
-      Object.assign(c,{cognome,nome,dataNascita:val('cNascita'),telefono:val('cTel'),email:val('cMail'),
+      Object.assign(c,{cognome,nome,dataNascita:val('cNascita'),telefono:val('cTel'),email:val('cMail'),sesso:val('cSesso'),
         livello:val('cLivello'),obiettivo:val('cObiettivo'),prossimaValutazione:plus?val('cProssVal'):'',
         problematiche:val('cProb').trim(),pianoPlus:plus,pianoPlusScadenza:val('cPlusScad'),
         strutturaId:sid,strutturaNote:val('cStructNote').trim(),note:val('cNote')});
       const st=DB.structures.find(x=>x.id===c.strutturaId);c.strutturaNome=st?st.nome:'';
       touch(c);saveDB();closeModal();go('clients',{clientId:c.id});toast('Cliente salvato','ok');break;
+    }
+    case 'del-client':{
+      const c=DB.clients.find(x=>x.id===id);if(!c)break;
+      const nW=DB.workouts.filter(w=>w.clienteId===id).length;
+      const nV=(c.valutazioni||[]).length;
+      const nD=DB.deadlines.filter(d=>d.clienteId===id).length;
+      const msg=`Eliminare ${c.cognome} ${c.nome}?\n\nVerranno eliminati anche ${nW} schede, ${nV} valutazioni e ${nD} promemoria collegati.\nL'operazione non è annullabile: se vuoi conservarli, salva prima il backup.`;
+      if(!window.confirm(msg))break;
+      DB.clients=DB.clients.filter(x=>x.id!==id);
+      DB.workouts=DB.workouts.filter(w=>w.clienteId!==id);
+      DB.deadlines=DB.deadlines.filter(d=>d.clienteId!==id);
+      saveDB();closeModal();go('clients',{clientId:null,previewId:null});toast('Cliente eliminato','ok');break;
     }
     case 'add-val':{
       const c=DB.clients.find(x=>x.id===id);
@@ -2284,7 +2369,7 @@ document.addEventListener('click',async e=>{
     case 'gen-prog': generatorModal('progressione',state.clientId||'');break;
     case 'gen-template': generatorModal('nuova','','',true);break;
     case 'blank-template':{
-      state.editor={id:'',titolo:'Nuovo modello',clienteId:'',tipo:'nuova',stato:'bozza',
+      state.editor={id:'',titolo:'Nuovo modello',clienteId:'',tipo:'nuova',formula:'classica',sesso:'unisex',stato:'bozza',
         livello:'Intermedio',obiettivo:'ipertrofia',tempo:60,sedute:3,durataSettimane:4,
         dataInizio:addDays(today(),1),dataFine:addDays(today(),27),noteGenerali:'',avvisi:[],
         giorni:[{nome:'Giorno 1',focus:'',durata:60,note:'',esercizi:[]}]};
@@ -2309,7 +2394,8 @@ document.addEventListener('click',async e=>{
       const isProg=val('gTipo')==='progressione';
       const custom=readCustomDays();
       const haGruppi=custom.some(d=>d.groups&&d.groups.length);
-      const cfg={clienteId:val('gClient'),tipo:val('gTipo'),titolo:val('gTitolo').trim(),note:val('gNote').trim(),
+      const cfg={clienteId:val('gClient'),tipo:val('gTipo'),formula:isProg?'progressione':(val('gFormula')||'classica'),sesso:val('gSesso')||'unisex',
+        titolo:val('gTitolo').trim(),note:val('gNote').trim(),
         progressioneDaId:isProg?val('gBase'):'',settimana:isProg?+val('gSett'):0,fase:isProg?val('gFase'):'',
         livello:isProg?(val('gLiv')||'Intermedio'):val('gLiv'),obiettivo:isProg?(val('gObj')||'ipertrofia'):val('gObj'),
         tempo:+(val('gTempo')||60),attrezzature:[...document.querySelectorAll('.gAtt:checked')].map(x=>x.value),
@@ -2406,7 +2492,7 @@ document.addEventListener('click',async e=>{
     case 'confirm-save-template':{
       const nome=val('tNome').trim()||state.editor.titolo;
       const t=JSON.parse(JSON.stringify(state.editor));
-      t.id=uid();t.nome=nome;t.descrizione=val('tDesc');t.createdAt=now();t.clienteId='';t.stato='bozza';touch(t);
+      t.id=uid();t.nome=nome;t.formula=val('tFormula');t.sesso=val('tSesso');t.descrizione=val('tDesc');t.createdAt=now();t.clienteId='';t.stato='bozza';touch(t);
       DB.templates.push(t);saveDB();closeModal();state.templateMode=false;state.templateId=null;state.editor=null;state.workoutId=null;go('templates');toast('Modello salvato','ok');break;
     }
     case 'assign-template':{
@@ -2422,7 +2508,10 @@ document.addEventListener('click',async e=>{
       w.id=uid();w.titolo=t.nome;w.clienteId=val('atClient');w.dataInizio=start;w.dataFine=addDays(start,7*dur-1);
       w.durataSettimane=dur;w.stato='assegnata';w.tipo='nuova';w.progressioneDaId='';w.progressioneNote='';
       w.dataCreazione=now();touch(w);DB.workouts.push(w);saveDB();closeModal();
-      state.previewId=null;state.templateMode=false;state.templateId=null;go('workouts',{workoutId:w.id,editor:w});toast('Modello assegnato al cliente','ok');break;
+      const c=DB.clients.find(x=>x.id===w.clienteId);
+      const mismatch=c&&((c.sesso==='uomo'&&w.sesso==='donna')||(c.sesso==='donna'&&w.sesso==='uomo'));
+      state.previewId=null;state.templateMode=false;state.templateId=null;go('workouts',{workoutId:w.id,editor:w});
+      toast(mismatch?'Modello assegnato · attenzione: sesso del modello diverso dal cliente':'Modello assegnato al cliente',mismatch?'err':'ok');break;
     }
     case 'edit-template':{
       const t=DB.templates.find(x=>x.id===id);if(!t)return;
@@ -2431,6 +2520,9 @@ document.addEventListener('click',async e=>{
     }
     case 'del-template':{
       if(confirmDel('Eliminare questo modello?')){DB.templates=DB.templates.filter(x=>x.id!==id);saveDB();render()}break;
+    }
+    case 'tpl-clear-filters':{
+      state.tplSearch='';state.tplFormula='';state.tplGiorni='';state.tplSesso='';render();break;
     }
 
     /* --- PDF / WHATSAPP --- */
@@ -2468,6 +2560,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.act==='search-clients'){state.search=t.value;const box=document.getElementById('clientList');if(box)box.innerHTML=clientListHtml();return}
+  if(t.dataset.act==='search-templates'){state.tplSearch=t.value;const box=document.getElementById('tplList');if(box)box.innerHTML=templateListHtml();return}
   if(t.dataset.act==='search-workouts'){state.search=t.value;const box=document.querySelector('#main .card .list');if(box)box.innerHTML=state.search?DB.workouts.filter(w=>{const c=DB.clients.find(x=>x.id===w.clienteId);return [w.titolo,w.obiettivo,c&&c.cognome,c&&c.nome].some(x=>String(x||'').toLowerCase().includes(state.search.toLowerCase()))}).map(workoutRow).join(''):DB.workouts.slice().sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||'')).map(workoutRow).join('');return}
   if(t.dataset.act==='pick-search'){window.__pick.q=t.value;const box=document.getElementById('pickList');if(box)box.innerHTML=pickListHtml();return}
   if(t.dataset.ed&&state.editor){
@@ -2486,9 +2579,33 @@ document.addEventListener('change',e=>{
   const t=e.target,act=t.dataset.act;
   if(act==='filter-scadenze'){state.filterScadenze=t.value;render();return}
   if(act==='filter-structure'){state.structureFilter=t.value;const box=document.getElementById('clientList');if(box)box.innerHTML=clientListHtml();return}
+  if(act==='filter-tpl-formula'||act==='filter-tpl-giorni'||act==='filter-tpl-sesso'){
+    if(act==='filter-tpl-formula')state.tplFormula=t.value;
+    if(act==='filter-tpl-giorni')state.tplGiorni=t.value;
+    if(act==='filter-tpl-sesso')state.tplSesso=t.value;
+    const box=document.getElementById('tplList');if(box)box.innerHTML=templateListHtml();return;
+  }
   if(act==='gen-client-change'){
     const cid=t.value,cWouts=DB.workouts.filter(w=>w.clienteId===cid),sel=document.getElementById('gBase');
     if(sel)sel.innerHTML=cWouts.length?cWouts.map(w=>`<option value="${w.id}">${esc(w.titolo)} (${fmtDate(w.dataInizio)})</option>`).join(''):'<option value="">Nessuna scheda precedente</option>';
+    const c=DB.clients.find(x=>x.id===cid),gs=document.getElementById('gSesso');
+    if(!window.__sessoManual&&gs&&(c&&(c.sesso==='uomo'||c.sesso==='donna')))gs.value=c.sesso;
+    return;
+  }
+  if(act==='gen-sesso-change'){window.__sessoManual=true;return}
+  if(act==='gen-formula-change'){
+    const f=t.value;
+    document.querySelectorAll('.gMet').forEach(x=>{
+      x.checked=f==='circuito'?x.value==='circuito'
+        :f==='classica'?['piramidale','lineare'].includes(x.value)
+        :f==='metodi'?['superserie','triset','circuito'].includes(x.value):false;
+    });
+    if(f==='circuito'||f==='fullbody'){
+      const sp=document.getElementById('gSplit');if(sp)sp.value='fullbody';
+      const se=document.getElementById('gSedute');if(se)se.value='3';
+      document.querySelectorAll('.gDayGruppo').forEach(x=>{x.checked=false});
+      document.getElementById('gCustomSplit')?.classList.add('hidden');
+    }
     return;
   }
   if(act==='gen-tipo-change'){
