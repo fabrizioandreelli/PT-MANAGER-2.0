@@ -233,17 +233,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <input type="file" id="importWorkoutFile" accept=".json,application/json" class="hidden">
 <input type="file" id="importCsvFile" accept=".csv,text/csv" class="hidden">
-<div id="loginOverlay" class="overlay" style="z-index:200">
-  <div class="modal" style="max-width:380px">
-    <div class="mh"><h3>🔐 Accesso a PT Manager</h3></div>
-    <div class="mb">
-      <p class="small muted" style="margin-top:0">Inserisci la password per aprire l'archivio.</p>
-      <label class="f">Password<input type="password" id="loginPassword" placeholder="●●●●●●●●" autocomplete="off"></label>
-      <div id="loginErr" class="alert hidden">Password errata, riprova.</div>
-      <div class="row" style="justify-content:flex-end"><button class="btn primary" id="btnLogin" type="button">Entra</button></div>
-    </div>
-  </div>
-</div>
+
 <script>
 'use strict';
 /* ============================ CORE & ARCHIVIO ============================ */
@@ -497,28 +487,7 @@ function showImportModal(inc){
     </div>`,{onOpen:()=>{window.__pendingImport=inc}});
 }
 
-/* Password di apertura */
-const OPEN_PASSWORD='Crow.1976';
-function checkLogin(){
-  const pw=document.getElementById('loginPassword');
-  if(pw.value===OPEN_PASSWORD){
-    document.getElementById('loginOverlay').classList.add('hidden');
-    document.getElementById('loginErr').classList.add('hidden');
-    pw.value='';
-    openBackupModal();
-  }else{
-    const err=document.getElementById('loginErr');
-    err.classList.remove('hidden');
-    pw.value='';pw.focus();
-  }
-}
-function initLogin(){
-  const btn=document.getElementById('btnLogin'),pw=document.getElementById('loginPassword');
-  if(!btn||!pw)return;
-  btn.addEventListener('click',checkLogin);
-  pw.addEventListener('keydown',e=>{if(e.key==='Enter')checkLogin()});
-  pw.focus();
-}
+
 
 /* Importazione di singole schede (JSON da PT-GENERATOR / import_schede.html o schede già convertite) */
 const GRUPPO_ALIAS={schiena:'Dorso',dorso:'Dorso',pettorali:'Petto',petto:'Petto',spalle:'Spalle',deltoidi:'Spalle',
@@ -2154,11 +2123,11 @@ function templateListHtml(){
 function viewTemplates(){
   return `<div class="topbar"><div><h2>Modelli di schede</h2><div class="sub">Crea schemi riutilizzabili, nuove schede e importa schede anche senza clienti in archivio; poi assegniale in un clic</div></div>
     <div class="row">
-      <button class="btn primary" data-act="new-workout-empty">&#10035; Nuova scheda vuota</button>
-      <button class="btn outline" data-act="import-workout">&#11014; Importa scheda</button>
-      <button class="btn outline" data-act="assign-template">&#15803d; Da modello</button>
-      <a class="btn outline" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">&#129302; Genera con AI</a>
-      <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">&#1d4ed8; Da CSV/TXT</a>
+      <button class="btn primary" data-act="new-workout-empty">➕ Nuova scheda vuota</button>
+      <button class="btn outline" data-act="import-workout">📥 Importa scheda</button>
+      <button class="btn outline" data-act="assign-template">📋 Da modello</button>
+      <a class="btn outline" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">🤖 Genera con AI</a>
+      <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Da CSV/TXT</a>
     </div></div>
   <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Classificali per tipo (classica, circuito, full body...), numero di giorni e sesso (uomo/donna/unisex) e usa i filtri qui sotto per trovarli subito.</div>
   <div class="search">
@@ -2270,7 +2239,7 @@ function viewStrumenti(){
       <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Apri Importa Schede (CSV/TXT → JSON)</a>
       <button class="btn outline" data-act="nav" data-id="templates">📥 Vai a Importa scheda</button>
     </div>
-    <div class="note">Tieni <b>PT-GENERATOR.html</b> e <b>import_schede.html</b> nella <b>stessa cartella di PT_Manager.html</b> (pendrive, PC o telefono): i pulsanti li aprono in una nuova scheda con la password <b>Crow.1976</b>. Dopo aver scaricato il JSON, torna in <b>Modelli</b> e usa <b>📥 Importa scheda</b> per aggiungerlo all'archivio (o <b>🗂️ Salva come modello</b>). I gruppi muscolari degli esercizi vengono riconosciuti e allineati automaticamente all'archivio esercizi.</div>
+    <div class="note">Tieni <b>PT-GENERATOR.html</b> e <b>import_schede.html</b> nella <b>stessa cartella di PT_Manager.html</b> (pendrive, PC o telefono): i pulsanti li aprono in una nuova scheda <b>senza password</b> (apertura diretta). Dopo aver scaricato il JSON, torna in <b>Modelli</b> e usa <b>📥 Importa scheda</b> per aggiungerlo all'archivio (o <b>🗂️ Salva come modello</b>). I gruppi muscolari degli esercizi vengono riconosciuti e allineati automaticamente all'archivio esercizi.</div>
     <div class="small muted">Su alcuni browser di telefono i link tra file locali possono essere bloccati: in quel caso apri i due HTML direttamente dalla cartella. Se vedi una versione vecchia, ricarica con Ctrl+F5.</div>
   </div>`;
 }
@@ -3291,7 +3260,6 @@ window.addEventListener('focus',()=>{
 
 /* Avvio */
 initTheme();
-initLogin();
 if(!DB.deviceName){DB.deviceName=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'Telefono':'PC';saveDB()}
 DIRTY=false;
 render();

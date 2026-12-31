@@ -70,11 +70,9 @@
     .workout .day-head{flex-wrap:wrap}
   }
   @media print{
-    header,#loginOverlay,.gen-bar,.result-actions,#boxModelli,.note{display:none!important}
+    header,.gen-bar,.result-actions,#boxModelli,.note{display:none!important}
     body{background:#fff}.app{max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0}
   }
-  /* Login overlay */
-  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
   .loginBox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
   .loginBox h2{margin:0 0 8px;font-size:18px}
   .loginBox p{margin:0 0 20px;font-size:13px;color:var(--muted)}
@@ -110,7 +108,7 @@
   </div>
 
   <!-- GENERATORE -->
-  <div id="panelGen" class="hidden">
+  <div id="panelGen">
     <div class="card">
       <h3><span class="ico">🛠️</span>1. Tipo di creazione</h3>
       <div class="checks" style="margin-bottom:12px">
@@ -257,21 +255,6 @@
   </div>
 </div>
 
-<!-- Login overlay -->
-<div id="loginOverlay">
-  <div class="loginBox">
-    <h2>🔐 Accesso</h2>
-    <p>Inserisci la password per aprire PT-GENERATOR.</p>
-    <label class="f">
-      Password
-      <input type="password" id="loginPassword" placeholder="●●●●●●●●">
-    </label>
-    <div class="row" style="justify-content:flex-end">
-      <button class="btn primary" id="btnLogin" type="button">Entra</button>
-    </div>
-    <div id="loginErr" class="note err hidden" style="margin-top:12px">Password errata.</div>
-  </div>
-</div>
 
 <script>
 /* ===== UTILITY ===== */
@@ -319,9 +302,6 @@ const SPLIT_MIN = {ppl:2, ul:2, fullbody:1, custom:1};
 /* Stato modelli */
 let modelli = JSON.parse(localStorage.getItem('ptgen_modelli')||'[]');
 
-/* Login */
-const PASSWORD = 'Crow.1976';
-
 // Pool gratuito "no login" (endpoint pubblici). L'ordine conta: si prova in sequenza.
 // Nessuna API key, nessun account.
 const FREE_TEXT_POOL = [
@@ -341,27 +321,6 @@ function applyApiConfigToUI(){
   const st = document.getElementById('apiStatus');
   if(st){ st.textContent = 'Pool attivo: endpoint gratuiti senza login (nessuna API key).'; st.style.color = '#64748b'; }
 }
-
-/* ===== LOGIN ===== */
-function checkLogin(){
-  const pw = document.getElementById('loginPassword').value;
-  if(pw === PASSWORD){
-    document.getElementById('loginOverlay').style.display = 'none';
-    document.getElementById('panelGen').classList.remove('hidden');
-    renderListaModelli();
-    applyApiConfigToUI();
-  } else {
-    const err = document.getElementById('loginErr');
-    err.classList.remove('hidden');
-    document.getElementById('loginPassword').value = '';
-    document.getElementById('loginPassword').focus();
-  }
-}
-
-document.getElementById('btnLogin').addEventListener('click', checkLogin);
-document.getElementById('loginPassword').addEventListener('keydown', function(e){
-  if(e.key === 'Enter') checkLogin();
-});
 
 document.getElementById('btnTestApi').addEventListener('click', async function(){
   const btn = this;
@@ -893,8 +852,20 @@ function renderResult(w){
     });
     html += '</div></div></div>';
   });
+  html += '<label class="f" style="display:inline-block;margin:0 14px 0 0;font-size:12px">Logo PDF <input type="file" id="pdfLogo" accept="image/*"></label>';
   html += '<div class="result-actions"><button class="btn primary" id="btnDownloadGen">💾 Scarica JSON per PT Manager</button> <button class="btn outline" id="btnPdfGen">📄 Esporta PDF</button> <button class="btn outline" id="btnXlsxGen">📊 Esporta Excel (.xlsx)</button> <button class="btn outline" id="btnCopyGen">📋 Copia JSON</button></div></div>';
   box.innerHTML = html;
+
+  const logoInput = document.getElementById('pdfLogo');
+  if(logoInput){
+    logoInput.addEventListener('change', function(e){
+      const file = e.target.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = () => { localStorage.setItem('pt_manager_logo', r.result); toast('Logo salvato per i PDF','ok'); };
+      r.readAsDataURL(file);
+    });
+  }
 
   document.getElementById('btnDownloadGen').addEventListener('click', function(){
     downloadJSON(w, 'Scheda_'+safeName(w.titolo)+'.json');
@@ -996,6 +967,14 @@ function buildWorkoutPDF(w){
   d.rect(0,d.H-66,d.W,66,[.114,.310,.847]);
   d.text(d.m,d.H-30,'SCHEDA DI ALLENAMENTO',16,true,[1,1,1]);
   d.text(d.m,d.H-48,w.titolo||'Scheda AI',9,false,[.82,.90,.99]);
+  // Spazio riservato per logo nell'intestazione (in alto a destra)
+  const lx = d.W - d.m - 70, ly = d.H - 90, lw = 60, lh = 26;
+  d.rect(lx, ly-3, lw, lh, [.95,.97,1]);
+  d.line(lx, ly-3, lx+lw, ly-3, [.9,.9,.9], .5);
+  d.line(lx, ly-3+lh, lx+lw, ly-3+lh, [.9,.9,.9], .5);
+  d.line(lx, ly-3, lx, ly-3+lh, [.9,.9,.9], .5);
+  d.line(lx+lw, ly-3, lx+lw, ly-3+lh, [.9,.9,.9], .5);
+  d.text(lx+6, ly+11, 'LOGO', 9, true, [.6,.6,.6]);
   d.y=d.H-84;
   d.rect(d.m,d.y-2,d.W-2*d.m,50,[.95,.97,1]);
   d.text(d.m+8,d.y+22,'Livello: '+(w.livello||'—')+'   ·   Obiettivo: '+(w.obiettivo||'—')+'   ·   Sesso: '+(w.sesso||'—'),8.5,true,[.11,.25,.49]);
@@ -1189,6 +1168,8 @@ function buildWorkoutXLSX(w){
 /* Inizializzazione */
 toggleCreazione();
 aggiornaInfoSplit();
+renderListaModelli();
+applyApiConfigToUI();
 </script>
 </body>
 </html>

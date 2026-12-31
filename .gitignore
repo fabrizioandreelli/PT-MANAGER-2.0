@@ -2,6 +2,7 @@
 BACKUP PT MANAGER.json
 *.json
 
-# Note locali
+# Chiavi / note locali (NON pubblicare)
+ApiGemini.txt
 app-personal-training-su-drive.md
 LEGGIMI_PT_Manager.txt

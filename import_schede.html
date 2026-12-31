@@ -68,7 +68,6 @@
   #livePreview{max-height:62vh;overflow:auto;padding-right:4px}
   footer{margin-top:24px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:14px}
   code{background:#eef2f5;padding:2px 6px;border-radius:4px;font-size:12px;color:#0f172a}
-  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
   .loginBox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
   .loginBox h2{margin:0 0 8px;font-size:18px}
   .loginBox p{margin:0 0 18px;font-size:13px;color:var(--muted)}
@@ -147,6 +146,9 @@
         <label class="f">Nome del file da esportare (senza estensione)
           <input type="text" id="exportName" placeholder="Es. Scheda Mario Rossi" disabled>
         </label>
+        <label class="f" style="margin-bottom:8px">Logo PDF (facoltativo)
+          <input type="file" id="pdfLogo" accept="image/*">
+        </label>
         <div class="row">
           <button class="btn primary" id="btnDownloadJSON" disabled>💾 Scarica JSON</button>
           <button class="btn primary" id="btnDownloadPDF" disabled>📄 Scarica PDF</button>
@@ -161,36 +163,9 @@
   <footer>Strumento esterno a PT Manager · Nessun dato inviato a server · Tutto avviene nel tuo browser</footer>
 </div>
 
-<div id="loginOverlay">
-  <div class="loginBox">
-    <h2>🔐 Accesso a Importa Schede</h2>
-    <p>Inserisci la password per aprire lo strumento.</p>
-    <label class="f">Password<input type="password" id="loginPassword" placeholder="••••••••" autocomplete="off"></label>
-    <div id="loginErr" class="err hidden">Password errata, riprova.</div>
-    <button class="btn primary" id="btnLogin" type="button">Entra</button>
-  </div>
-</div>
 
 <script>
 const $ = s => document.querySelector(s);
-
-/* Password di apertura */
-const OPEN_PASSWORD = 'Crow.1976';
-function checkLogin(){
-  const pw = $('#loginPassword');
-  if(pw.value === OPEN_PASSWORD){
-    $('#loginOverlay').classList.add('hidden');
-    $('#loginErr').classList.add('hidden');
-    pw.value = '';
-  } else {
-    $('#loginErr').classList.remove('hidden');
-    pw.value = '';
-    pw.focus();
-  }
-}
-$('#btnLogin').addEventListener('click', checkLogin);
-$('#loginPassword').addEventListener('keydown', function(e){ if(e.key === 'Enter') checkLogin(); });
-$('#loginPassword').focus();
 
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -456,6 +431,13 @@ $('#btnResetCSV').onclick=()=>{
   enableExports(false);
 };
 $('#exportName').addEventListener('input',function(){currentName=this.value.trim();renderLive()});
+$('#pdfLogo').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => { localStorage.setItem('pt_manager_logo', r.result); };
+  r.readAsDataURL(file);
+});
 
 /* Split di colonne combine tipo "4X20", "3x12", "12-10-8" */
 function splitSerieReps(v){
@@ -691,6 +673,14 @@ function buildWorkoutPDF(w){
   d.rect(0,d.H-66,d.W,66,[.114,.310,.847]);
   d.text(d.m,d.H-30,'SCHEDA DI ALLENAMENTO',16,true,[1,1,1]);
   d.text(d.m,d.H-48,w.titolo||'Scheda importata',9,false,[.82,.90,.99]);
+  // Spazio riservato per logo nell'intestazione (in alto a destra)
+  const lx = d.W - d.m - 70, ly = d.H - 90, lw = 60, lh = 26;
+  d.rect(lx, ly-3, lw, lh, [.95,.97,1]);
+  d.line(lx, ly-3, lx+lw, ly-3, [.9,.9,.9], .5);
+  d.line(lx, ly-3+lh, lx+lw, ly-3+lh, [.9,.9,.9], .5);
+  d.line(lx, ly-3, lx, ly-3+lh, [.9,.9,.9], .5);
+  d.line(lx+lw, ly-3, lx+lw, ly-3+lh, [.9,.9,.9], .5);
+  d.text(lx+6, ly+11, 'LOGO', 9, true, [.6,.6,.6]);
   d.y=d.H-84;
   d.rect(d.m,d.y-2,d.W-2*d.m,50,[.95,.97,1]);
   d.text(d.m+8,d.y+22,'Schede: '+(w.sedute||1)+'   ·   Importata da CSV/TXT   ·   Nome file: '+(w.titolo||'—'),8.5,true,[.11,.25,.49]);
