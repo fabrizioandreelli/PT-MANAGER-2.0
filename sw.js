@@ -1,5 +1,5 @@
 /* Service worker PT Manager: network-first con cache-busting per evitare versioni vecchie */
-const BUILD = '20261231b';
+const BUILD = '20261231e';
 const CACHE = 'pt-manager-' + BUILD;
 const FILES = ['./', './index.html', './PT-GENERATOR.html', './import_schede.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

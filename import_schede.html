@@ -6,73 +6,78 @@
 <title>Importa Schede Allenamento — PT Manager</title>
 <style>
   :root{
-    --brand:#0f766e; --brand2:#0d9488; --brandSoft:#e4f6f2; --brandInk:#0b5c56;
+    --brand:#1d4ed8; --brand2:#3b82f6; --brandSoft:#e8f0fe; --brandInk:#1e3a8a;
     --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --lineStrong:#cbd5e1;
-    --card:#ffffff; --bg:#f1f5f9; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+    --card:#ffffff; --bg:#f0f4fa; --ok:#15803d; --okSoft:#dcfce7; --okInk:#166534;
+    --warn:#d97706; --warnSoft:#fef3c7; --warnInk:#92400e;
+    --danger:#dc2626; --dangerSoft:#fee2e2; --dangerInk:#991b1b;
     --shadow:0 2px 10px rgba(15,23,42,.06); --r:12px;
   }
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  .app{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
-  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-  .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#0f766e);display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.35)}
+  .app{max-width:1420px;margin:0 auto;padding:22px 16px 80px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#60a5fa,#1d4ed8);display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.30)}
   h1{margin:0;font-size:20px;letter-spacing:-.3px}
   .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
-  .card h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .workbench{display:grid;grid-template-columns:minmax(360px,480px) minmax(0,1fr);gap:16px;align-items:start}
+  .col-left,.col-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .col-right{position:sticky;top:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .card h3 .ico{font-size:18px}
   label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px}
   input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--lineStrong);border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
-  .checks{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--lineStrong);border-radius:999px;background:#fff;cursor:pointer;user-select:none;font-size:13px;transition:.15s}
-  .chip input{margin:0;accent-color:var(--brand2)}
-  .chip:has(input:checked){background:var(--brandSoft);border-color:var(--brand2);color:var(--brandInk);font-weight:700}
-  button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
-  button.btn.primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.28)}
-  button.btn.outline{background:#fff;border:1px solid var(--lineStrong);color:var(--ink)}
-  button.btn.danger{background:#fee2e2;color:var(--danger)}
-  button.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-  button.btn:disabled{opacity:.6;cursor:not-allowed}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input:focus,select:focus{border-color:var(--brand2);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .spacer{flex:1}
+  button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:0;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:.15s}
+  button.btn.primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 14px rgba(29,78,216,.28)}
+  button.btn.outline{background:#fff;border:1px solid var(--lineStrong);color:var(--ink)}
+  button.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  button.btn:disabled{opacity:.5;cursor:not-allowed}
+  button.btn:hover:not(:disabled){filter:brightness(1.04)}
   .muted{color:var(--muted);font-size:12.5px}
   .small{font-size:12.5px}
-  .note{background:#f1f5f5;border-left:3px solid var(--brand2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px}
-  .note.warn{background:#fef3c7;border-left-color:var(--warn);color:#92400e}
-  .note.ok{background:#dcfce7;border-left-color:var(--ok);color:#166534}
-  .note.err{background:#fee2e2;border-left-color:var(--danger);color:#991b1b}
+  .note{background:#f3f7fc;border-left:3px solid var(--brand2);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13px}
+  .note.warn{background:var(--warnSoft);border-left-color:var(--warn);color:var(--warnInk)}
+  .note.err{background:var(--dangerSoft);border-left-color:var(--danger);color:var(--dangerInk)}
   .hidden{display:none!important}
-  .table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-  .table th,.table td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
-  .table th{background:#f8fafc;font-size:11.5px;text-transform:uppercase;color:var(--muted)}
-  .map-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
-  .map-row.ignored{background:#f8fafc;opacity:.75}
-  .map-idx{flex:0 0 28px;height:28px;border-radius:8px;background:var(--brandSoft);color:var(--brandInk);display:grid;place-items:center;font-size:12px;font-weight:800}
-  .map-head{flex:0 0 200px;min-width:0}
-  .map-sample{flex:1;min-width:0;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .map-sel{flex:0 0 240px}
-  .field-status{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  .table th,.table td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .table th{background:#f4f7fb;font-size:11px;text-transform:uppercase;color:var(--muted)}
+  .map-row{display:grid;grid-template-columns:26px minmax(0,1fr) 150px;gap:8px;align-items:center;padding:8px 9px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fff}
+  .map-row.ignored{background:#f8fafc;opacity:.72}
+  .map-idx{height:26px;border-radius:7px;background:var(--brandSoft);color:var(--brandInk);display:grid;place-items:center;font-size:12px;font-weight:800}
+  .map-head{min-width:0}
+  .map-head b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-head span{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-sel select{padding:6px 8px;font-size:12.5px}
+  .field-status{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
   .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;background:#eef2f5;color:var(--muted);white-space:nowrap}
-  .tag.ok{background:#dcfce7;color:#166534}
-  .tag.miss{background:#fef3c7;color:#92400e}
-  .workout{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:12px 0;overflow:hidden}
-  .workout .day-head{background:#ecfdf5;padding:10px 14px;border-bottom:1px solid #a7f3d0;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#065f46}
-  .workout .day-body{padding:10px 14px}
-  .ex-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9}
+  .tag.ok{background:var(--okSoft);color:var(--okInk)} .tag.miss{background:var(--warnSoft);color:var(--warnInk)}
+  .tag.blue{background:var(--brandSoft);color:var(--brandInk)}
+  .workout{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
+  .workout .day-head{background:linear-gradient(90deg,#1e3a8a,#1d4ed8);padding:9px 13px;border-bottom:1px solid #c7d9fb;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#fff;font-size:13.5px}
+  .workout .day-body{padding:8px 13px}
+  .ex-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
   .ex-row:last-child{border-bottom:0}
-  .ex-name{flex:1;font-weight:600}
-  .ex-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
-  #status{font-size:12.5px;margin-top:6px}
-  #importResult{margin-top:14px}
-  footer{margin-top:30px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:16px}
+  .ex-name{flex:1 1 200px;font-weight:600;font-size:13px}
+  .ex-meta{font-size:12px;color:var(--muted);display:flex;gap:5px;flex-wrap:wrap}
+  .sheet-title{font-size:14px;font-weight:800;color:var(--brandInk);margin:10px 0 4px}
+  #livePreview{max-height:62vh;overflow:auto;padding-right:4px}
+  footer{margin-top:24px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:14px}
   code{background:#eef2f5;padding:2px 6px;border-radius:4px;font-size:12px;color:#0f172a}
-  /* Login overlay */
-  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
+  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
   .loginBox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
   .loginBox h2{margin:0 0 8px;font-size:18px}
   .loginBox p{margin:0 0 18px;font-size:13px;color:var(--muted)}
-  .err{background:#fee2e2;border-left:3px solid var(--danger);color:#991b1b;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:10px;font-size:13px}
-  @media(max-width:720px){.map-head{flex:1 1 100%}.map-sample{flex:1 1 100%}.map-sel{flex:1 1 100%}}
+  .err{background:var(--dangerSoft);border-left:3px solid var(--danger);color:var(--dangerInk);padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:10px;font-size:13px}
+  @media(max-width:960px){
+    .workbench{grid-template-columns:1fr}
+    .col-right{position:static}
+    #livePreview{max-height:none}
+  }
 </style>
 </head>
 <body>
@@ -82,68 +87,78 @@
     <div class="logo">PT</div>
     <div>
       <h1>Importa Schede</h1>
-      <div class="sub">Importatore universale da CSV/TXT: mappa liberamente 5, 7, 9 o più colonne → esporta JSON per PT Manager</div>
+      <div class="sub">CSV / TXT da 5 a 9+ colonne · mappa a sinistra, vedi la scheda in tempo reale a destra · esporta JSON e PDF</div>
     </div>
   </header>
 
-  <div class="card">
-    <h3><span class="ico">📥</span>1. Seleziona file</h3>
-    <p class="small muted">Carica un file <code>.csv</code> o <code>.txt</code>. Il sistema rileva il separatore (<code>;</code>, <code>,</code>, <code>|</code>, tab) e abbina automaticamente le colonne riconosciute; puoi cambiare ogni abbinamento o <b>ignorare</b> le colonne che non ti servono.</p>
-    <label class="f">
-      Seleziona file
-      <input type="file" id="csvFile" accept=".csv,.txt,text/csv">
-    </label>
-    <div class="row" style="margin-top:8px">
-      <label class="f" style="flex:0 0 180px;margin-bottom:0">
-        Separatore
-        <select id="csvSep">
-          <option value="auto">Auto (rilevamento)</option>
-          <option value=";">Punto e virgola (;)</option>
-          <option value=",">Virgola (,)</option>
-          <option value="|">Pipe (|)</option>
-          <option value="tab">Tab</option>
-        </select>
-      </label>
-      <label class="f" style="flex:0 0 250px;margin-bottom:0">
-        Riga intestazioni
-        <select id="headerMode">
-          <option value="auto" selected>Auto (cerca la riga giusta)</option>
-          <option value="first">Prima riga del file</option>
-          <option value="none">Nessuna (colonne numerate)</option>
-        </select>
-      </label>
-      <label class="f" style="flex:0 0 165px;margin-bottom:0">
-        Codifica file
-        <select id="fileEnc">
-          <option value="auto" selected>Auto (UTF-8 / Windows)</option>
-          <option value="UTF-8">UTF-8</option>
-          <option value="windows-1252">Windows-1252</option>
-        </select>
-      </label>
-    </div>
-    <div id="csvPreview" class="hidden"></div>
-  </div>
+  <div class="workbench">
+    <div class="col-left">
+      <div class="card">
+        <h3><span class="ico">📥</span>1. File sorgente</h3>
+        <label class="f">Seleziona file CSV o TXT
+          <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
+        </label>
+        <div class="row">
+          <label class="f" style="flex:1 1 130px;margin-bottom:0">Separatore
+            <select id="csvSep">
+              <option value="auto">Auto</option>
+              <option value=";">Punto e virgola (;)</option>
+              <option value=",">Virgola (,)</option>
+              <option value="|">Pipe (|)</option>
+              <option value="tab">Tab</option>
+            </select>
+          </label>
+          <label class="f" style="flex:1 1 130px;margin-bottom:0">Intestazioni
+            <select id="headerMode">
+              <option value="auto" selected>Auto</option>
+              <option value="first">Prima riga</option>
+              <option value="none">Nessuna</option>
+            </select>
+          </label>
+          <label class="f" style="flex:1 1 140px;margin-bottom:0">Codifica
+            <select id="fileEnc">
+              <option value="auto" selected>Auto</option>
+              <option value="UTF-8">UTF-8</option>
+              <option value="windows-1252">Windows-1252</option>
+            </select>
+          </label>
+        </div>
+        <div id="fileInfo" class="small muted" style="margin-top:10px">Nessun file caricato.</div>
+        <div id="rawPreview" class="hidden"></div>
+      </div>
 
-  <div id="panelMap" class="hidden">
-    <div class="card">
-      <h3><span class="ico">🗺️</span>2. Mappatura colonne <span class="spacer"></span>
-        <button class="btn outline sm" id="btnAutoMap">🔍 Rileva automaticamente</button>
-        <button class="btn outline sm" id="btnIgnoreAll">🚫 Ignora tutte</button>
-        <button class="btn outline sm" id="btnMapBase">⚙️ 5 colonne base</button>
-      </h3>
-      <p class="small muted">Per ogni colonna scegli il campo PT Manager oppure <b>Ignora colonna</b>. Se più colonne hanno lo stesso campo, i loro valori vengono uniti. I campi base presenti in tutte le schede sono <b>Gruppo, Esercizio, Serie, Recupero, Note</b>; gli altri sono facoltativi.</p>
-      <div id="fieldStatus" class="field-status"></div>
-      <div id="csvMapContainer"></div>
-      <div style="margin-top:12px">
-        <button class="btn primary" id="btnProcessCSV" disabled>🔄 Processa importazione</button>
-        <button class="btn outline" id="btnResetCSV" style="margin-left:8px">↺ Ricarica file</button>
+      <div id="panelMap" class="card hidden">
+        <h3><span class="ico">🗺️</span>2. Colonne rilevate <span id="colCount" class="tag blue">0</span></h3>
+        <p class="small muted">Scegli per ogni colonna il campo da importare oppure <b>Ignora colonna</b>. L'anteprima a destra si aggiorna subito.</p>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn outline sm" id="btnAutoMap">🔍 Auto</button>
+          <button class="btn outline sm" id="btnIgnoreAll">🚫 Ignora tutte</button>
+          <button class="btn outline sm" id="btnMapBase">⚙️ 5 campi base</button>
+          <button class="btn outline sm" id="btnResetCSV">↺ Cambia file</button>
+        </div>
+        <div id="fieldStatus" class="field-status"></div>
+        <div id="csvMapContainer"></div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card">
+        <h3><span class="ico">👀</span>3. Anteprima ed esportazione <span class="spacer"></span><span id="exportSummary"></span></h3>
+        <label class="f">Nome del file da esportare (senza estensione)
+          <input type="text" id="exportName" placeholder="Es. Scheda Mario Rossi" disabled>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btnDownloadJSON" disabled>💾 Scarica JSON</button>
+          <button class="btn primary" id="btnDownloadPDF" disabled>📄 Scarica PDF</button>
+          <button class="btn outline" id="btnCopyJSON" disabled>📋 Copia JSON</button>
+        </div>
+        <div class="small muted" style="margin-top:8px">Il nome scelto diventa il nome del file <code>.json</code> / <code>.pdf</code> e il titolo predefinito della scheda in PT Manager. In PT Manager data inizio, data fine e durata vengono azzerate alla importazione.</div>
+        <div id="livePreview"><div class="empty muted" style="text-align:center;padding:36px 10px">Carica un file CSV/TXT per vedere qui l'anteprima della scheda in tempo reale.</div></div>
       </div>
     </div>
   </div>
 
-  <div id="importResult"></div>
-
-  <footer>Strumento esterno a PT Manager · Nessun dato inviato a server esterni · Tutto avviene nel tuo browser</footer>
+  <footer>Strumento esterno a PT Manager · Nessun dato inviato a server · Tutto avviene nel tuo browser</footer>
 </div>
 
 <div id="loginOverlay">
@@ -179,11 +194,9 @@ $('#loginPassword').focus();
 
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toISOString().slice(0,10);
-const addDays = (d,n)=>{const x=new Date((d||today())+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
-function downloadJSON(obj, name){
-  const blob = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+function downloadBlob(blob, name){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -192,11 +205,14 @@ function downloadJSON(obj, name){
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
+function downloadJSON(obj, name){
+  downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}), name);
+}
 function safeName(s){ return String(s||'').replace(/[^\wàèéìòùÀÈÉÌÒÙ\s-]/g,'').trim().replace(/\s+/g,'_')||'scheda'; }
 
 /* Campi disponibili: base + dettagli esercizio + intestazione scheda + ignora */
 const FIELD_GROUPS = [
-  {label:'Campi base (presenti in tutte le schede)', items:[
+  {label:'Campi base', items:[
     {key:'gruppo',label:'Gruppo muscolare'},
     {key:'esercizio',label:'Esercizio'},
     {key:'serie',label:'Serie'},
@@ -251,7 +267,7 @@ function detectSep(text, forced){
 }
 
 /* Parsing CSV con supporto virgolette, BOM e campi con separatore interno */
-function parseCSV(text, sep, hasHeader){
+function parseCSV(text, sep){
   text = String(text||'').replace(/^\uFEFF/,'');
   const rows=[]; let row=[], cell='', inQ=false;
   for(let i=0;i<text.length;i++){
@@ -270,13 +286,10 @@ function parseCSV(text, sep, hasHeader){
   }
   row.push(cell.trim());
   if(row.some(v=>v!=='')) rows.push(row);
-  if(!rows.length) return {headers:[],rows:[],allRows:[]};
-  const n=Math.max(...rows.map(r=>r.length));
-  if(hasHeader) return {headers:rows[0].map((h,i)=>h||('Colonna '+(i+1))), rows:rows.slice(1), allRows:rows};
-  return {headers:Array.from({length:n},(_,i)=>'Colonna '+(i+1)), rows:rows, allRows:rows};
+  return rows;
 }
 
-/* Trova la riga di intestazioni anche se il file ha un'intestazione/titolo sopra */
+/* Trova la riga di intestazioni anche se il file ha un titolo sopra */
 function splitHeader(rows, mode){
   if(!rows.length) return {headerIdx:0,headers:[],rows:[],preamble:[]};
   const n=Math.max(...rows.map(r=>r.length));
@@ -350,21 +363,19 @@ function normGruppo(raw,nome){
   return '';
 }
 
-let currentParsed=null;
-let currentMap=[];
+let currentParsed=null, currentMap=[], currentName='', currentWorkouts=[];
 
 function renderMapUI(){
-  const parsed=currentParsed;
-  const container=$('#csvMapContainer');
+  const parsed=currentParsed, container=$('#csvMapContainer');
   if(!parsed){container.innerHTML='';return}
+  $('#colCount').textContent=parsed.headers.length+' colonne';
   const opts=FIELD_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(t=>`<option value="${t.key}">${esc(t.label)}</option>`).join('')}</optgroup>`).join('');
   container.innerHTML=parsed.headers.map((h,i)=>{
     const val=currentMap[i]||'ignore';
     const sample=(parsed.rows[0]&&parsed.rows[0][i])||'';
     return `<div class="map-row ${val==='ignore'?'ignored':''}" data-row="${i}">
       <div class="map-idx">${i+1}</div>
-      <div class="map-head"><b>${esc(h)}</b></div>
-      <div class="map-sample" title="${esc(sample)}">es.: ${esc(sample||'—')}</div>
+      <div class="map-head"><b title="${esc(h)}">${esc(h)}</b><span title="${esc(sample)}">es.: ${esc(sample||'—')}</span></div>
       <div class="map-sel"><select class="map-select" data-col="${i}">${opts}</select></div>
     </div>`;
   }).join('');
@@ -373,17 +384,19 @@ function renderMapUI(){
     sel.onchange=()=>{
       currentMap[+sel.dataset.col]=sel.value;
       sel.closest('.map-row').classList.toggle('ignored', sel.value==='ignore');
-      updateFieldStatus();
+      renderLive();
     };
   });
-  updateFieldStatus();
-  $('#btnProcessCSV').disabled = !currentMap.includes('esercizio');
+  renderLive();
 }
 function updateFieldStatus(){
-  const used=new Set(currentMap);
-  $('#fieldStatus').innerHTML=CORE_FIELDS.map(k=>`<span class="tag ${used.has(k)?'ok':'miss'}">${used.has(k)?'✓':'⚠'} ${esc(FIELD_LABEL[k])}</span>`).join('')+
-    `<span class="tag">${[...used].filter(k=>k!=='ignore'&&!CORE_FIELDS.includes(k)).length} altri campi mappati</span>`;
-  $('#btnProcessCSV').disabled = !used.has('esercizio');
+  const used=new Set(currentMap), box=$('#fieldStatus');
+  if(!box)return;
+  box.innerHTML=CORE_FIELDS.map(k=>`<span class="tag ${used.has(k)?'ok':'miss'}">${used.has(k)?'✓':'⚠'} ${esc(FIELD_LABEL[k])}</span>`).join('')+
+    `<span class="tag">${[...used].filter(k=>k!=='ignore'&&!CORE_FIELDS.includes(k)).length} altri campi</span>`;
+}
+function enableExports(ok){
+  ['#btnDownloadJSON','#btnDownloadPDF','#btnCopyJSON'].forEach(s=>{$(s).disabled=!ok});
 }
 
 function loadFile(){
@@ -392,23 +405,21 @@ function loadFile(){
   const enc=$('#fileEnc').value;
   const handleText=text=>{
     const sep=detectSep(text, $('#csvSep').value);
-    const raw=parseCSV(text, sep, false);
-    const sh=splitHeader(raw.allRows, $('#headerMode').value);
+    const rawRows=parseCSV(text, sep);
+    const sh=splitHeader(rawRows, $('#headerMode').value);
     const parsed={headers:sh.headers,rows:sh.rows,preamble:sh.preamble,headerIdx:sh.headerIdx};
     currentParsed=parsed;
     currentMap=parsed.headers.map(autoMapHeader);
-    const preview=$('#csvPreview');
-    preview.classList.remove('hidden');
-    preview.innerHTML=`<div class="card"><h3>📄 Anteprima file</h3>
-      <div class="small muted">Separatore: <code>${sep==='\t'?'TAB':esc(sep)}</code> · Riga intestazioni: <b>${sh.headerIdx>0?sh.headerIdx:'—'}</b>${sh.preamble.length?' · '+sh.preamble.length+' righe di intestazione/titolo prima della tabella':''} · Righe dati: ${parsed.rows.length} · Colonne: ${parsed.headers.length}</div>
-      <table class="table">
-        <thead><tr>${parsed.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
-        <tbody>${parsed.rows.slice(0,5).map(r=>`<tr>${parsed.headers.map((_,i)=>`<td>${esc(r[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody>
-      </table>
-    </div>`;
-    renderMapUI();
+    currentName=String(file.name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Scheda importata';
+    $('#exportName').disabled=false;
+    $('#exportName').value=currentName;
+    $('#fileInfo').innerHTML=`<b>${esc(file.name)}</b> · ${parsed.headers.length} colonne · ${parsed.rows.length} righe dati · separatore <code>${sep==='\t'?'TAB':esc(sep)}</code>${sh.headerIdx>0?' · intestazione riga '+sh.headerIdx:''}`;
+    const prev=$('#rawPreview');
+    prev.classList.remove('hidden');
+    prev.innerHTML=`<table class="table"><thead><tr>${parsed.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${parsed.rows.slice(0,3).map(r=>`<tr>${parsed.headers.map((_,i)=>`<td>${esc(r[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     $('#panelMap').classList.remove('hidden');
-    $('#importResult').innerHTML='';
+    renderMapUI();
   };
   const reader=new FileReader();
   reader.onload=ev=>{
@@ -435,12 +446,16 @@ $('#btnMapBase').onclick=()=>{
   renderMapUI();
 };
 $('#btnResetCSV').onclick=()=>{
-  $('#csvFile').value='';currentParsed=null;currentMap=[];
-  $('#csvPreview').classList.add('hidden');
+  $('#csvFile').value='';currentParsed=null;currentMap=[];currentWorkouts=[];currentName='';
+  $('#exportName').value='';$('#exportName').disabled=true;
+  $('#fileInfo').textContent='Nessun file caricato.';
+  $('#rawPreview').classList.add('hidden');$('#rawPreview').innerHTML='';
   $('#panelMap').classList.add('hidden');
-  $('#importResult').innerHTML='';
-  $('#btnProcessCSV').disabled=true;
+  $('#exportSummary').innerHTML='';
+  $('#livePreview').innerHTML='<div class="empty muted" style="text-align:center;padding:36px 10px">Carica un file CSV/TXT per vedere qui l\'anteprima della scheda in tempo reale.</div>';
+  enableExports(false);
 };
+$('#exportName').addEventListener('input',function(){currentName=this.value.trim();renderLive()});
 
 /* Split di colonne combine tipo "4X20", "3x12", "12-10-8" */
 function splitSerieReps(v){
@@ -458,7 +473,7 @@ function normRecupero(v){
 }
 function joinVals(a,b){ return [a,b].filter(Boolean).join(' · ') }
 
-/* Estrae titolo e note dalle righe sopra la tabella (es. "PALESTRA 5.0", "NOTE: ...") */
+/* Estrae titolo e note dalle righe sopra la tabella */
 function preambleInfo(preamble){
   const lines=(preamble||[]).map(r=>r.filter(Boolean).join(' ').trim()).filter(Boolean);
   const titolo=lines[0]||'Scheda importata';
@@ -466,8 +481,8 @@ function preambleInfo(preamble){
   return {titolo,note};
 }
 
-/* Costruisce uno o più workout dal file */
-function buildWorkouts(parsed, map){
+/* Costruisce uno o più workout dal file e dalla mappa */
+function buildWorkouts(parsed, map, nameOverride){
   const idx={};
   ALL_TARGETS.forEach(t=>{ idx[t.key]=map.map((v,i)=>v===t.key?i:-1).filter(i=>i>=0) });
   const get=(row,key)=>{
@@ -475,6 +490,7 @@ function buildWorkouts(parsed, map){
     return [...new Set(vals)].join(' · ');
   };
   const pre=preambleInfo(parsed.preamble);
+  const defaultTitle=nameOverride||pre.titolo;
   const schede=new Map();
   let currentGiorno='';
   parsed.rows.forEach(row=>{
@@ -482,7 +498,7 @@ function buildWorkouts(parsed, map){
     const giornoVal=get(row,'giorno');
     if(giornoVal) currentGiorno=giornoVal;
     if(!nome) return;
-    const titolo=get(row,'titolo')||pre.titolo;
+    const titolo=get(row,'titolo')||defaultTitle;
     const giorno=currentGiorno||'Giorno 1';
     if(!schede.has(titolo)) schede.set(titolo,new Map());
     const giorniMap=schede.get(titolo);
@@ -528,8 +544,8 @@ function buildWorkouts(parsed, map){
       tempo:60,
       sedute:giorni.length,
       durataSettimane:1,
-      dataInizio:today(),
-      dataFine:addDays(today(),27),
+      dataInizio:'',
+      dataFine:'',
       noteGenerali:pre.note||'Scheda importata da file esterno',
       giorni
     });
@@ -537,18 +553,15 @@ function buildWorkouts(parsed, map){
   return workouts;
 }
 
-function previewHtml(w,num){
+function previewHtml(w,num,multi){
   const tot=w.giorni.reduce((a,g)=>a+g.esercizi.length,0);
-  let html=`<div class="card"><h3>📋 Scheda ${num}: ${esc(w.titolo)}
-      <span class="spacer"></span><span class="tag">${w.giorni.length} giorni</span><span class="tag">${tot} esercizi</span>
-      <button class="btn primary sm" data-dl="${num}">💾 Scarica JSON</button></h3>`;
+  let html=(multi?`<div class="sheet-title">📋 Scheda ${num}: ${esc(w.titolo)}</div>`:'')+`<div class="workout">`;
   w.giorni.forEach(g=>{
-    html+=`<div class="workout">
-      <div class="day-head">📅 ${esc(g.nome)} · ${g.esercizi.length} esercizi</div>
-      <div class="day-body"><div style="display:flex;flex-direction:column">`;
+    html+=`<div class="day-head"><span>📅 ${multi?'Scheda '+num+' · ':''}${esc(g.nome)}</span><span>${g.esercizi.length} esercizi</span></div>
+      <div class="day-body">`;
     g.esercizi.forEach(e=>{
       html+=`<div class="ex-row">
-        <div class="ex-name">${e.gruppo?`<span class="tag ok">${esc(e.gruppo)}</span> `:''}${esc(e.nome)}</div>
+        <div class="ex-name">${e.gruppo?`<span class="tag blue">${esc(e.gruppo)}</span> `:''}${esc(e.nome)}</div>
         <div class="ex-meta">
           ${e.serie?`<span class="tag">🔢 ${esc(e.serie)}</span>`:''}
           ${e.reps?`<span class="tag">↻ ${esc(e.reps)}</span>`:''}
@@ -562,48 +575,154 @@ function previewHtml(w,num){
         </div>
       </div>`;
     });
-    html+=`</div></div></div>`;
+    html+=`</div>`;
   });
   return html+`</div>`;
 }
 
-$('#btnProcessCSV').onclick=()=>{
-  if(!currentParsed)return;
-  const workouts=buildWorkouts(currentParsed,currentMap);
-  if(!workouts.length){
-    $('#importResult').innerHTML='<div class="note err">Nessun esercizio trovato: controlla di aver mappato la colonna «Esercizio» e che le righe dati non siano vuote.</div>';
+function renderLive(){
+  updateFieldStatus();
+  const box=$('#livePreview'), sum=$('#exportSummary');
+  if(!currentParsed){enableExports(false);return}
+  const workouts=buildWorkouts(currentParsed,currentMap,currentName);
+  currentWorkouts=workouts;
+  const tot=workouts.reduce((n,w)=>n+w.giorni.reduce((m,g)=>m+g.esercizi.length,0),0);
+  const mappedEsercizio=currentMap.includes('esercizio');
+  if(!workouts.length || !mappedEsercizio){
+    sum.innerHTML='<span class="tag miss">⚠ Nessun esercizio</span>';
+    box.innerHTML=`<div class="note warn">${mappedEsercizio?'Nessun esercizio trovato: verifica le righe dati mappate.':'Mappa una colonna su <b>Esercizio</b> per vedere l\'anteprima della scheda.'}</div>`;
+    enableExports(false);
     return;
   }
-  const tot=workouts.reduce((n,w)=>n+w.giorni.reduce((m,g)=>m+g.esercizi.length,0),0);
-  let html=`<div class="card note ok"><h3>✅ Importazione completata</h3>
-    <div class="row"><span class="tag">${workouts.length} ${workouts.length===1?'scheda':'schede'}</span><span class="tag">${tot} esercizi totali</span></div>`;
-  if(workouts.length===1){
-    html+=`<div class="row" style="margin-top:10px"><button class="btn primary sm" id="btnDownloadJSON">💾 Scarica JSON per PT Manager</button>
-      <button class="btn outline sm" id="btnCopyJSON">📋 Copia JSON</button></div>`;
-  } else {
-    html+=`<div class="row" style="margin-top:10px"><button class="btn primary sm" id="btnDownloadAll">💾 Scarica tutte (${workouts.length} schede)</button>
-      <button class="btn outline sm" id="btnCopyJSON">📋 Copia JSON di tutte</button></div>`;
-  }
-  html+=`</div>`;
-  workouts.forEach((w,i)=>{ html+=previewHtml(w,i+1) });
-  $('#importResult').innerHTML=html;
+  sum.innerHTML=`<span class="tag blue">${workouts.length} ${workouts.length===1?'scheda':'schede'}</span> <span class="tag">${tot} esercizi</span>`;
+  box.innerHTML=workouts.map((w,i)=>previewHtml(w,i+1,workouts.length>1)).join('');
+  enableExports(true);
+}
 
-  const exportObj=workouts.length===1?workouts[0]:{workouts};
-  const exportName=workouts.length===1?`Scheda_${safeName(workouts[0].titolo)}.json`:'Schede_importate.json';
-  const bindDl=(sel,obj,name)=>{const b=$(sel);if(b)b.onclick=()=>downloadJSON(obj,name)};
-  bindDl('#btnDownloadJSON',exportObj,exportName);
-  bindDl('#btnDownloadAll',exportObj,exportName);
-  $('#importResult').querySelectorAll('[data-dl]').forEach(b=>{
-    b.onclick=()=>{const w=workouts[+b.dataset.dl-1];downloadJSON(w,`Scheda_${safeName(w.titolo)}.json`)};
-  });
-  const cp=$('#btnCopyJSON');
-  if(cp)cp.onclick=()=>{
-    navigator.clipboard.writeText(JSON.stringify(exportObj,null,2)).then(()=>{
-      cp.textContent='✅ Copiato';
-      setTimeout(()=>cp.textContent='📋 Copia JSON',1200);
+function exportObj(){
+  return currentWorkouts.length===1?currentWorkouts[0]:{workouts:currentWorkouts};
+}
+function exportFileName(ext){
+  return safeName(currentName||(currentWorkouts[0]&&currentWorkouts[0].titolo)||'scheda')+'.'+ext;
+}
+function mergedForPDF(){
+  const multi=currentWorkouts.length>1;
+  const giorni=[];
+  currentWorkouts.forEach((w,wi)=>{
+    (w.giorni||[]).forEach(g=>{
+      giorni.push({...g,nome:(multi?`Scheda ${wi+1} · `:'')+(g.nome||'')});
     });
-  };
+  });
+  return {titolo:(currentName||(currentWorkouts[0]&&currentWorkouts[0].titolo)||'Scheda importata'),
+    livello:'',obiettivo:'',sesso:'',sedute:currentWorkouts.length,tempo:'',durataSettimane:'',dataInizio:'',dataFine:'',
+    noteGenerali:(currentWorkouts[0]&&currentWorkouts[0].noteGenerali)||'',giorni};
+}
+$('#btnDownloadJSON').onclick=()=>downloadJSON(exportObj(),exportFileName('json'));
+$('#btnDownloadPDF').onclick=()=>downloadBlob(buildWorkoutPDF(mergedForPDF()),exportFileName('pdf'));
+$('#btnCopyJSON').onclick=function(){
+  const b=this;
+  navigator.clipboard.writeText(JSON.stringify(exportObj(),null,2)).then(()=>{
+    const old=b.textContent;b.textContent='✅ Copiato';setTimeout(()=>b.textContent=old,1400);
+  }).catch(()=>{b.textContent='❌ Copia non riuscita';setTimeout(()=>b.textContent='📋 Copia JSON',1600)});
 };
+
+/* ===== ESPORTAZIONE PDF (PURE JS, OFFLINE) ===== */
+const PDF_CP={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+function pdfBytes(s){
+  const o=[];
+  for(const ch of String(s)){
+    const c=ch.codePointAt(0);
+    o.push(c<127?c:(PDF_CP[ch]!==undefined?PDF_CP[ch]:(c>=160&&c<=255?c:63)));
+  }
+  return o;
+}
+class PDFDoc{
+  constructor(){this.pages=[];this.p=null;this.y=0;this.W=595.28;this.H=841.89;this.m=35}
+  newPage(){this.p=[];this.pages.push(this.p);this.y=this.H-42}
+  ensure(h){if(this.y-h<this.m+24)this.newPage()}
+  raw(s){for(let i=0;i<s.length;i++)this.p.push(s[i])}
+  text(x,y,s,sz=9,bold=false,col=[0,0,0]){
+    const b=[];
+    for(const v of pdfBytes(s)){if(v===40||v===41||v===92)b.push(92,v);else b.push(v)}
+    this.raw(pdfBytes('BT /'+(bold?'F2':'F1')+' '+sz+' Tf '+col[0]+' '+col[1]+' '+col[2]+' rg 1 0 0 1 '+x.toFixed(1)+' '+y.toFixed(1)+' Tm ('));
+    for(let i=0;i<b.length;i++)this.p.push(b[i]);
+    this.raw(pdfBytes(') Tj ET\n'));
+  }
+  rect(x,y,w,h,col){this.raw(pdfBytes(col[0].toFixed(3)+' '+col[1].toFixed(3)+' '+col[2].toFixed(3)+' rg '+x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f\n'))}
+  wrap(s,maxW,sz,bold){
+    const words=String(s==null?'':s).split(/\s+/);
+    const cw=sz*(bold?.56:.5),out=[];let cur='';
+    for(const w of words){const t=cur?cur+' '+w:w;if(t.length*cw>maxW&&cur){out.push(cur);cur=w}else cur=t}
+    if(cur)out.push(cur);
+    return out.length?out:[''];
+  }
+  para(x,s,maxW,sz=8.5,bold=false,col=[0,0,0],gap=11){
+    for(const ln of this.wrap(s,maxW,sz,bold)){this.ensure(gap);this.text(x,this.y,ln,sz,bold,col);this.y-=gap}
+  }
+  build(){
+    let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
+    const objs=[null];
+    objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+    objs.push(null);
+    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=[];
+    this.pages.forEach(pg=>{
+      let content='';
+      for(let i=0;i<pg.length;i++)content+=String.fromCharCode(pg[i]);
+      const cid=objs.length;objs.push('<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
+      const pid=objs.length;objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+this.W+' '+this.H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>');
+      kids.push(pid+' 0 R');
+    });
+    objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+    const off=[0];
+    for(let i=1;i<objs.length;i++){off[i]=s.length;s+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+    const xref=s.length;
+    s+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+    for(let i=1;i<objs.length;i++)s+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+    s+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    const bytes=new Uint8Array(s.length);
+    for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+    return new Blob([bytes],{type:'application/pdf'});
+  }
+}
+function buildWorkoutPDF(w){
+  const d=new PDFDoc();d.newPage();
+  d.rect(0,d.H-66,d.W,66,[.114,.310,.847]);
+  d.text(d.m,d.H-30,'SCHEDA DI ALLENAMENTO',16,true,[1,1,1]);
+  d.text(d.m,d.H-48,w.titolo||'Scheda importata',9,false,[.82,.90,.99]);
+  d.y=d.H-84;
+  d.rect(d.m,d.y-2,d.W-2*d.m,50,[.95,.97,1]);
+  d.text(d.m+8,d.y+22,'Schede: '+(w.sedute||1)+'   ·   Importata da CSV/TXT   ·   Nome file: '+(w.titolo||'—'),8.5,true,[.11,.25,.49]);
+  d.text(d.m+8,d.y+8,'Data inizio, data fine e durata: da impostare in PT Manager dopo l\'assegnazione',8,false,[.11,.25,.49]);
+  d.y-=64;
+  if(w.noteGenerali){d.para(d.m+4,'Note generali: '+w.noteGenerali,d.W-2*d.m,8.5,false,[.2,.3,.35],11);d.y-=6}
+  const cols=[150,36,60,70,44,100,65],xs=[d.m];
+  for(let i=0;i<cols.length-1;i++)xs.push(xs[i]+cols[i]);
+  const heads=['Esercizio / Gruppo','Serie','Reps','Carico','Recup.','Note / Metodo','Attrezzo'];
+  (w.giorni||[]).forEach((g,gi)=>{
+    d.ensure(70);
+    d.rect(d.m,d.y-4,d.W-2*d.m,24,[.11,.25,.49]);
+    d.text(d.m+8,d.y+2,'GIORNO '+(gi+1)+' · '+(g.nome||''),10.5,true,[1,1,1]);
+    if(g.focus)d.text(d.W-d.m-160,d.y+2,g.focus,8,false,[.86,.92,.99]);
+    d.y-=42;
+    if(g.note){d.para(d.m+4,g.note,d.W-2*d.m-8,8.5,false,[.3,.4,.45],11);d.y-=8}
+    d.rect(d.m,d.y-3,d.W-2*d.m,16,[.93,.95,.96]);
+    heads.forEach((h,i)=>d.text(xs[i]+4,d.y+2,h,8,true,[.2,.3,.35]));
+    d.y-=32;
+    (g.esercizi||[]).forEach((e,ei)=>{
+      if(ei%2===1)d.rect(d.m,d.y-4,d.W-2*d.m,16,[.98,.99,.99]);
+      const cells=[(e.gruppo?e.gruppo+' · ':'')+(e.gruppoSerie?e.gruppoSerie+' ':'')+(e.nome||''),e.serie||'',e.reps||'',e.carico||'',e.recupero||'',[e.metodo,e.note].filter(Boolean).join(' · '),e.att||''];
+      const wrapped=cells.map((c,i)=>d.wrap(c,cols[i]-8,8,false));
+      const h=Math.max(...wrapped.map(a=>a.length))*13+10;
+      d.ensure(h+8);
+      wrapped.forEach((lines,ci)=>{lines.forEach((ln,li)=>d.text(xs[ci]+4,d.y-li*13,ln,8,ci===0&&li===0,[.1,.15,.2]))});
+      d.y-=h;
+    });
+    d.y-=16;
+  });
+  return d.build();
+}
 </script>
 </body>
 </html>

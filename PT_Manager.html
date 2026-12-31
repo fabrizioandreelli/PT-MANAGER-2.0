@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PT Manager">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,31 +13,31 @@
 <title>PT Manager — Gestione Personal Training</title>
 <style>
 :root{
-  --bg:#eef4f6; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --lineStrong:#cbd5e1;
-  --brand:#0f766e; --brand2:#0d9488; --brandSoft:#e4f6f2; --brandInk:#0b5c56;
+  --bg:#f0f4fa; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --lineStrong:#cbd5e1;
+  --brand:#1d4ed8; --brand2:#2563eb; --brandSoft:#e8f0fe; --brandInk:#1e3a8a;
   --danger:#dc2626; --dangerSoft:#fee2e2; --dangerInk:#991b1b;
   --warn:#d97706; --warnSoft:#fef3c7; --warnInk:#92400e;
   --ok:#16a34a; --okSoft:#dcfce7; --okInk:#166534;
   --blue:#2563eb; --blueSoft:#dbeafe; --blueInk:#1e40af;
-  --sidebar:linear-gradient(165deg,#063b38 0%,#0b5752 55%,#0f766e 100%);
-  --sideInk:#e6f6f3; --sideMuted:#9ad3cc; --sideActive:linear-gradient(135deg,#14b8a6,#0d9488);
-  --input:#ffffff; --tableHead:#f5f9fa; --chipBg:#e8eff2; --hover:#f4fcfa; --noteBg:#f4f9fa;
+  --sidebar:linear-gradient(165deg,#0b162b 0%,#13294b 55%,#1d4ed8 100%);
+  --sideInk:#eaf1fb; --sideMuted:#a9c1df; --sideActive:linear-gradient(135deg,#3b82f6,#2563eb);
+  --input:#ffffff; --tableHead:#f4f7fb; --chipBg:#e8eef7; --hover:#f3f7fe; --noteBg:#f3f7fc;
   --badge:#eef2f5; --shadow:0 2px 6px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.05);
-  --glow:radial-gradient(circle at 85% 0%,rgba(20,184,166,.14),transparent 42%);
+  --glow:radial-gradient(circle at 85% 0%,rgba(59,130,235,.10),transparent 42%);
   --r:16px;
 }
 [data-theme="dark"]{
   --bg:#0b1220; --card:#131d2e; --ink:#e8f0f7; --muted:#94a8be; --line:#253449; --lineStrong:#354963;
-  --brand:#14b8a6; --brand2:#2dd4bf; --brandSoft:#123936; --brandInk:#7ee7d9;
+  --brand:#3b82f6; --brand2:#60a5fa; --brandSoft:#162b4d; --brandInk:#bfdbfe;
   --danger:#f87171; --dangerSoft:#3b1d24; --dangerInk:#fca5a5;
   --warn:#fbbf24; --warnSoft:#3c2d16; --warnInk:#fcd34d;
   --ok:#4ade80; --okSoft:#153523; --okInk:#86efac;
   --blue:#60a5fa; --blueSoft:#172b48; --blueInk:#93c5fd;
-  --sidebar:linear-gradient(165deg,#071b24 0%,#0b2b33 60%,#0d3d3c 100%);
-  --sideInk:#e2f5f2; --sideMuted:#81bdb5; --sideActive:linear-gradient(135deg,#0d9488,#14b8a6);
-  --input:#0e1726; --tableHead:#182538; --chipBg:#1e2c40; --hover:#172c30; --noteBg:#182537;
+  --sidebar:linear-gradient(165deg,#0a1222 0%,#101f3a 60%,#162c52 100%);
+  --sideInk:#e8f0fb; --sideMuted:#93b0d4; --sideActive:linear-gradient(135deg,#2563eb,#3b82f6);
+  --input:#0e1726; --tableHead:#182538; --chipBg:#1e2c40; --hover:#1b2f4d; --noteBg:#182537;
   --badge:#1d2b3e; --shadow:0 2px 8px rgba(0,0,0,.25),0 12px 32px rgba(0,0,0,.22);
-  --glow:radial-gradient(circle at 85% 0%,rgba(45,212,191,.10),transparent 42%);
+  --glow:radial-gradient(circle at 85% 0%,rgba(96,165,250,.10),transparent 42%);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);background-image:var(--glow);background-attachment:fixed;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -48,12 +48,12 @@ button{cursor:pointer} a{color:var(--brand)}
 .sidebar{width:242px;flex:0 0 242px;background:var(--sidebar);color:var(--sideInk);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30;box-shadow:4px 0 24px rgba(0,0,0,.08)}
 .brand{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.12);position:relative}
 .brand h1{margin:0;font-size:18px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
-.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2dd4bf,#0d9488);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;box-shadow:0 6px 16px rgba(13,148,136,.4)}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#60a5fa,#2563eb);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
 .brand small{display:block;color:var(--sideMuted);font-size:11px;margin-top:5px;letter-spacing:.2px}
 .nav{padding:14px 10px;display:flex;flex-direction:column;gap:4px;flex:1;overflow:auto}
 .nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--sideMuted);text-align:left;font-weight:600;font-size:14px;transition:.15s}
 .nav button:hover{background:rgba(255,255,255,.09);color:var(--sideInk);transform:translateX(2px)}
-.nav button.active{background:var(--sideActive);color:#fff;box-shadow:0 6px 16px rgba(13,148,136,.35)}
+.nav button.active{background:var(--sideActive);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.30)}
 .nav .ico{font-size:17px;width:20px;text-align:center}
 .sidebar-foot{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:var(--sideMuted)}
 .sidebar-foot b{color:var(--sideInk);display:block;font-size:12px;margin-bottom:2px}
@@ -82,26 +82,26 @@ button{cursor:pointer} a{color:var(--brand)}
 .stat .l{font-size:12px;color:var(--muted);margin-top:4px}
 .stat.urgent::before{background:linear-gradient(90deg,#ef4444,#f97316)} .stat.urgent .n{color:var(--danger)}
 .stat.warn::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)} .stat.warn .n{color:var(--warn)}
-.stat.ok::before{background:linear-gradient(90deg,#22c55e,#14b8a6)} .stat.ok .n{color:var(--ok)}
+.stat.ok::before{background:linear-gradient(90deg,#22c55e,#3b82f6)} .stat.ok .n{color:var(--ok)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:11px}
 label.f input,label.f select,label.f textarea,input.i,select.i,textarea.i{
   width:100%;padding:9px 11px;border:1px solid var(--lineStrong);border-radius:10px;background:var(--input);font-size:14px;font-weight:400;color:var(--ink);outline:none;transition:.15s
 }
-label.f input:focus,label.f select:focus,label.f textarea:focus,input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(13,148,136,.16)}
+label.f input:focus,label.f select:focus,label.f textarea:focus,input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
 textarea{resize:vertical;min-height:70px}
 .checks{display:flex;flex-wrap:wrap;gap:7px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--lineStrong);border-radius:999px;background:var(--input);font-size:12.5px;cursor:pointer;user-select:none;transition:.15s}
 .chip input{margin:0;accent-color:var(--brand2)}
 button.chip{font:inherit;color:var(--ink)}
 button.chip:hover{border-color:var(--brand2);background:var(--brandSoft)}
-.chip:has(input:checked){background:var(--brandSoft);border-color:var(--brand2);color:var(--brandInk);font-weight:700;box-shadow:0 2px 8px rgba(13,148,136,.12)}
+.chip:has(input:checked){background:var(--brandSoft);border-color:var(--brand2);color:var(--brandInk);font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,.12)}
 .tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--badge);color:var(--muted);white-space:nowrap}
 .tag.plus{background:var(--warnSoft);color:var(--warnInk)} .tag.ok{background:var(--okSoft);color:var(--okInk)} .tag.danger{background:var(--dangerSoft);color:var(--dangerInk)} .tag.blue{background:var(--blueSoft);color:var(--blueInk)} .tag.teal{background:var(--brandSoft);color:var(--brandInk)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border:1px solid transparent;border-radius:10px;font-weight:700;font-size:13.5px;background:var(--chipBg);color:var(--ink);white-space:nowrap;transition:.16s}
 .btn:hover{filter:brightness(.97);transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.10)} .btn:active{transform:translateY(0)}
-.btn.primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.28)}
+.btn.primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 14px rgba(29,78,216,.28)}
 .btn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
-.btn.green{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;box-shadow:0 4px 12px rgba(18,140,126,.22)}
+.btn.green{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 12px rgba(21,128,61,.22)}
 .btn.outline{background:var(--input);border-color:var(--lineStrong);color:var(--ink)} .btn.danger{background:var(--dangerSoft);color:var(--dangerInk)}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px} .btn.icon{padding:7px 9px}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -139,10 +139,13 @@ button.chip:hover{border-color:var(--brand2);background:var(--brandSoft)}
 .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
 .modal .mh h3{margin:0;font-size:17px} .modal .mb{padding:18px 20px}
 .modal.wide{max-width:920px}
+.modal.pdfPreview{max-width:980px;max-height:94vh;height:94vh;display:flex;flex-direction:column;overflow:hidden}
+.modal.pdfPreview .mb{flex:1;min-height:0;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.modal.pdfPreview iframe{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
 /* Toast */
 #toast{position:fixed;bottom:22px;right:22px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
 .toast{background:#0f172a;color:#fff;padding:11px 16px;border-radius:11px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:in .2s ease}
-.toast.err{background:#991b1b} .toast.ok{background:#0f766e}
+.toast.err{background:#991b1b} .toast.ok{background:#1d4ed8}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Mobile */
 .mobbar{display:none}
@@ -164,7 +167,7 @@ button.chip:hover{border-color:var(--brand2);background:var(--brandSoft)}
 @media print{.sidebar,.mobbar,.topbar .row,.no-print,.theme-toggle{display:none!important}.main{padding:0;max-width:none}.card{box-shadow:none;border:0}}
 /* ---------- LOOK PIÙ ACCATTIVANTE ---------- */
 :root{
-  --glow2:radial-gradient(circle at 70% 10%,rgba(15,118,110,.12),transparent 45%);
+  --glow2:radial-gradient(circle at 70% 10%,rgba(30,64,175,.10),transparent 45%);
   --glass:rgba(255,255,255,.55);
   --glassBorder:rgba(255,255,255,.75);
 }
@@ -187,16 +190,16 @@ button.chip:hover{border-color:var(--brand2);background:var(--brandSoft)}
   border:1px solid var(--lineStrong);
   transition:transform .15s,box-shadow .15s,border-color .15s
 }
-.item:hover{border-color:var(--brand2);box-shadow:0 6px 18px rgba(15,118,110,.10);transform:translateX(4px)}
-.btn.primary{background:linear-gradient(135deg,#0ea5a5 0%,#0f766e 60%,#0b5c56 100%);box-shadow:0 6px 18px rgba(15,118,110,.35)}
-.btn.primary:hover{filter:brightness(1.05);box-shadow:0 8px 24px rgba(15,118,110,.45)}
-.btn.green{background:linear-gradient(135deg,#22d3ee 0%,#14b8a6 50%,#0d9488 100%);box-shadow:0 6px 16px rgba(20,184,166,.32)}
+.item:hover{border-color:var(--brand2);box-shadow:0 6px 18px rgba(29,78,216,.10);transform:translateX(4px)}
+.btn.primary{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 60%,#1e3a8a 100%);box-shadow:0 6px 18px rgba(29,78,216,.35)}
+.btn.primary:hover{filter:brightness(1.05);box-shadow:0 8px 24px rgba(29,78,216,.45)}
+.btn.green{background:linear-gradient(135deg,#3b82f6 0%,#3b82f6 50%,#2563eb 100%);box-shadow:0 6px 16px rgba(21,128,61,.22)}
 .btn.green:hover{filter:brightness(1.05)}
 .btn.danger{background:linear-gradient(135deg,#f87171 0%,#dc2626 60%,#991b1b 100%);color:#fff}
 .btn.outline{background:var(--input);border-color:var(--lineStrong)}
 .btn.sm{padding:5px 9px;font-size:12px}
 .stat{background:var(--glass);border:1px solid var(--glassBorder)}
-.stat::before{background:linear-gradient(90deg,var(--brand2),#06b6d4,var(--blue))}
+.stat::before{background:linear-gradient(90deg,var(--brand2),#60a5fa,var(--blue))}
 .modal{background:var(--glass);border:1px solid var(--glassBorder);backdrop-filter:saturate(200%) blur(16px)}
 .theme-toggle{box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .topbar h2{background:linear-gradient(90deg,var(--ink),var(--brand2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -461,10 +464,16 @@ function importBackup(file){
     r.onload=()=>{
       let d;try{d=JSON.parse(r.result)}catch(e){toast('File JSON non valido','err');return}
       if(!d||typeof d!=='object'){toast('File JSON non valido','err');return}
-      if(Array.isArray(d.clients)||Array.isArray(d.workouts))showImportModal(normalizeDB(d));
+      if(Array.isArray(d.workouts)&&!Array.isArray(d.clients)){
+        /* JSON di schede esportato da PT-GENERATOR / import_schede.html: azzera periodo e usa il nome del file */
+        const fileTitle=importNameFromFile(file);
+        const list=d.workouts.map(x=>normalizeWorkout(x,d.workouts.length===1?fileTitle:''));
+        showImportModal(normalizeDB({workouts:list}));
+      }
+      else if(Array.isArray(d.clients)||Array.isArray(d.workouts))showImportModal(normalizeDB(d));
       else if(Array.isArray(d.giorni)){
         /* Singola scheda esportata da PT-GENERATOR o import_schede.html */
-        const w=normalizeWorkout(d);
+        const w=normalizeWorkout(d,importNameFromFile(file));
         w.clienteId='';w.stato='bozza';w.tipo=w.tipo||'nuova';
         showImportModal(normalizeDB({workouts:[w]}));
       }
@@ -524,11 +533,10 @@ function normGruppo(raw,nome){
   const ex=(allExercises()||[]).find(x=>x.nome&&nome&&x.nome.toLowerCase()===String(nome).trim().toLowerCase());
   return ex?ex.gruppo||'':'';
 }
-function normalizeWorkout(x){
-  const w={...x,id:x.id||uid(),titolo:x.titolo||x.nome||'Scheda importata',clienteId:x.clienteId||'',
+function normalizeWorkout(x,titleOverride){
+  const w={...x,id:x.id||uid(),titolo:titleOverride||x.titolo||x.nome||'Scheda importata',clienteId:x.clienteId||'',
     stato:x.stato||'bozza',tipo:x.tipo||'nuova',formula:x.formula||'classica',sesso:x.sesso||'unisex',
-    dataCreazione:x.dataCreazione||now(),dataInizio:x.dataInizio||addDays(today(),1),
-    dataFine:x.dataFine||addDays(today(),27),noteGenerali:x.noteGenerali||'',
+    dataCreazione:x.dataCreazione||now(),dataInizio:'',dataFine:'',durataSettimane:'',noteGenerali:x.noteGenerali||'',
     metodi:Array.isArray(x.metodi)?x.metodi:[],
     giorni:(Array.isArray(x.giorni)?x.giorni:[]).map(g=>({
       ...g,nome:g.nome||'Giorno',note:g.note||'',
@@ -540,6 +548,9 @@ function normalizeWorkout(x){
     }))};
   return touch(w);
 }
+function importNameFromFile(file){
+  return String(file&&file.name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+}
 function importWorkoutFile(file){
   try{
     const r=new FileReader();
@@ -547,7 +558,9 @@ function importWorkoutFile(file){
       let d;try{d=JSON.parse(r.result)}catch(e){toast('File JSON non valido','err');return}
       const raw=Array.isArray(d)?d:(Array.isArray(d.workouts)?d.workouts:(Array.isArray(d.schede)?d.schede:
         ((d&&Array.isArray(d.giorni))?[d]:((d&&d.scheda&&Array.isArray(d.scheda.giorni))?[d.scheda]:null))));
-      const list=(raw||[]).filter(x=>x&&typeof x==='object'&&(Array.isArray(x.giorni)||x.titolo||x.nome)).map(normalizeWorkout);
+      const fileTitle=importNameFromFile(file);
+      const single=raw&&raw.length===1;
+      const list=(raw||[]).filter(x=>x&&typeof x==='object'&&(Array.isArray(x.giorni)||x.titolo||x.nome)).map(x=>normalizeWorkout(x,single?fileTitle:''));
       if(!list.length){toast('Nessuna scheda trovata: usa un JSON di scheda o un file convertito con "workouts"','err');return}
       const clients=DB.clients.slice().sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
       modal('Importa scheda'+(list.length>1?' ('+list.length+' schede)':''),`
@@ -572,7 +585,6 @@ function importWorkoutFile(file){
 const VIEWS=[
   {id:'dashboard',ico:'📊',label:'Riepilogo'},
   {id:'clients',ico:'👥',label:'Clienti'},
-  {id:'workouts',ico:'📋',label:'Schede'},
   {id:'templates',ico:'🗂️',label:'Modelli'},
   {id:'structures',ico:'🏋️',label:'Strutture'},
   {id:'presets',ico:'⚙️',label:'Preset'},
@@ -582,7 +594,7 @@ const VIEWS=[
 let state={view:'dashboard',clientId:null,workoutId:null,editor:null,editorMode:null,templateMode:false,templateId:null,search:'',tplSearch:'',tplFormula:'',tplGiorni:'',tplSesso:'',filterScadenze:'tutte',clientFilter:'',structureFilter:'',returnView:'clients',returnClientId:''};
 function rememberWorkoutOrigin(w){
   const fromClient=(state.view==='clients'||state.view==='dashboard')&&w&&w.clienteId&&state.clientId===w.clienteId;
-  state.returnView=fromClient?'clients':'workouts';
+  state.returnView=fromClient?'clients':'templates';
   state.returnClientId=fromClient?w.clienteId:'';
 }
 
@@ -593,12 +605,16 @@ function toast(msg,type=''){
 }
 function modal(title,html,opts={}){
   const h=document.getElementById('modalHost');
-  h.innerHTML=`<div class="overlay" id="modalOverlay"><div class="modal ${opts.wide?'wide':''}">
+  h.innerHTML=`<div class="overlay" id="modalOverlay"><div class="modal ${opts.pdfPreview?'pdfPreview':opts.wide?'wide':''}">
     <div class="mh"><h3>${esc(title)}</h3><button class="btn icon" data-act="close-modal" aria-label="Chiudi">✕</button></div>
     <div class="mb">${html}</div></div></div>`;
   if(opts.onOpen)opts.onOpen();
 }
-function closeModal(){document.getElementById('modalHost').innerHTML='';window.__pendingImport=null}
+function closeModal(){
+  if(window.__pdfPreview&&window.__pdfPreview.url){setTimeout(()=>URL.revokeObjectURL(window.__pdfPreview.url),3000)}
+  window.__pdfPreview=null;
+  document.getElementById('modalHost').innerHTML='';window.__pendingImport=null;
+}
 
 /* Tema chiaro / scuro */
 const THEME_KEY='pt_manager_theme';
@@ -649,7 +665,6 @@ function render(){
   else if(state.editor)m.innerHTML=viewEditor();
   else if(state.view==='dashboard')m.innerHTML=viewDashboard();
   else if(state.view==='clients')m.innerHTML=state.clientId?viewClientDetail():viewClients();
-  else if(state.view==='workouts')m.innerHTML=(state.workoutId||state.editor)?viewEditor():viewWorkouts();
   else if(state.view==='templates')m.innerHTML=viewTemplates();
   else if(state.view==='structures')m.innerHTML=viewStructures();
   else if(state.view==='presets')m.innerHTML=viewPresets();
@@ -817,7 +832,7 @@ function viewClientDetail(){
     const cur=currentWorkout(c.id);
     if(!cur)return '';
     const s=workoutScadenzaInfo(cur);
-    return `<div class="card" style="border-color:${s?s.bordo:'var(--brand2)'};background:${s?s.sfondo:'#f6fffd'}"><div class="row">
+    return `<div class="card" style="border-color:${s?s.bordo:'var(--brand2)'};background:${s?s.sfondo:'#f5f8ff'}"><div class="row">
       <div><div class="small bold" style="color:var(--brand)">📌 SCHEDA ATTUALE / DA FARE</div>
         <div style="font-size:16px;font-weight:800;margin-top:2px">${esc(cur.titolo)} ${s?`<span class="badge-date ${s.classe}">${s.testo}</span>`:''}</div>
         <div class="small muted">Inizio: <b>${fmtDate(cur.dataInizio)||'—'}</b> · Durata: <b>${esc(workoutDurata(cur).testo)}</b> · Fine: <b>${fmtDate(cur.dataFine)||'—'}</b> · Tipo: <b>${esc(workoutTipo(cur))}</b> · Stato: ${workoutStatoBadge(cur)}</div></div>
@@ -1911,21 +1926,7 @@ function generatorModal(mode='nuova',clientId='',baseId='',isTemplate=false){
   if(isProg)syncProgDefaults();
 }
 
-/* ============================ LISTA SCHEDE ============================ */
-function workoutRow(w){
-  const c=DB.clients.find(x=>x.id===w.clienteId);
-  const tagStato=w.stato==='assegnata'?'<span class="tag ok">Assegnata</span>':w.stato==='completata'?'<span class="tag">Completata</span>':'<span class="tag blue">Bozza</span>';
-  const tagTipo=w.tipo==='progressione'?'<span class="tag teal">📈 Progressione</span>':'<span class="tag">🆕 Nuova</span>';
-  return `<div class="item" data-act="open-workout" data-id="${w.id}">
-    <div class="av">📋</div>
-    <div style="min-width:0"><div class="t">${esc(w.titolo)} ${tagTipo} ${tagStato}</div>
-      <div class="d">${c?esc(c.cognome+' '+c.nome):'Senza cliente'} · ${(w.giorni||[]).length} giorni${w.formula?' · '+esc(fmtFormula(w.formula).split(' ')[0]):''}${w.sesso&&w.sesso!=='unisex'?' · '+(w.sesso==='uomo'?'👨 Uomo':'👩 Donna'):''} · ${esc(OBIETTIVI[w.obiettivo]?OBIETTIVI[w.obiettivo].l:(w.obiettivo||''))} · ${w.dataInizio?fmtDate(w.dataInizio)+' → '+fmtDate(w.dataFine):''}</div></div>
-    <div class="right no-print">
-      <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}" title="PDF">📄</button>
-      ${c&&c.telefono?`<button class="btn sm green" data-act="wa-workout" data-id="${w.id}" title="WhatsApp">💬</button>`:''}
-      
-    </div></div>`;
-}
+/* ============================ STORICO SCHEDE CLIENTE ============================ */
 function workoutHistoryRow(w){
   const base=w.progressioneDaId?DB.workouts.find(x=>x.id===w.progressioneDaId):null;
   const c=w.clienteId?DB.clients.find(x=>x.id===w.clienteId):null;
@@ -1943,24 +1944,13 @@ function workoutHistoryRow(w){
       <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}">📄 PDF</button>
       <button class="btn sm green" data-act="wa-workout" data-id="${w.id}">💬 Invia</button>
       <button class="btn sm outline" data-act="edit-workout" data-id="${w.id}">✏️</button>
-      <button class="btn sm danger" data-act="delete-workout" data-id="${w.id}">&#128465; Elimina</button>
+      <button class="btn sm danger" data-act="delete-workout" data-id="${w.id}">&#1d4ed8; Elimina</button>
       ${c?`<button class="btn sm outline" data-act="client-portal" data-id="${c.id}" title="Esporta l'area di sola consultazione per ${esc(c.cognome+' '+c.nome)}">&#128100; Area cliente</button>`:''}
     </div></div>`;
 }
-function viewWorkouts(){
-  const q=state.search.trim().toLowerCase();
-  const list=DB.workouts.filter(w=>{
-    const c=DB.clients.find(x=>x.id===w.clienteId);
-    return !q||[w.titolo,w.obiettivo,c&&c.cognome,c&&c.nome].some(x=>String(x||'').toLowerCase().includes(q));
-  }).sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||''));
-  return `<div class="topbar"><div><h2>Schede</h2><div class="sub">Archivio di sola consultazione: apri una scheda per leggerla, scaricarla in PDF o condividerla. Per creare o importare schede usa &#128193; Modelli; per modificare o eliminare una scheda apri il profilo del cliente.</div></div></div>
-  <div class="search"><input class="i" id="wSearch" data-act="search-workouts" placeholder="🔍 Cerca scheda o cliente..." value="${esc(state.search)}"></div>
-  <div class="card"><div class="list">${list.length?list.map(workoutRow).join(''):'<div class="empty"><span class="em">📋</span>Nessuna scheda in archivio. Per crearne una, vai su &#128193; Modelli.<br>Questa pagina è di sola consultazione.</div>'}</div></div>`;
-}
-
 /* ============================ EDITOR SCHEDA ============================ */
 function viewEditor(){
-  const w=state.editor;if(!w){state.workoutId=null;return state.view==='workouts'?viewWorkouts():viewTemplates()}
+  const w=state.editor;if(!w){state.workoutId=null;return viewTemplates()}
   const clients=DB.clients.slice().sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
   const tm=!!state.templateMode;
   return `<div class="topbar"><div><h2>${tm?'🗂️':'✏️'} ${esc(w.titolo||(tm?'Nuovo modello':'Nuova scheda'))}</h2>
@@ -2141,7 +2131,8 @@ function templateRow(t){
     <div class="av">🗂️</div>
     <div style="min-width:0"><div class="t">${esc(t.nome)} ${fTag} ${sTag} ${gTag}</div>
       <div class="d">${esc(OBIETTIVI[t.obiettivo]?OBIETTIVI[t.obiettivo].l:(t.obiettivo||'Obiettivo non impostato'))}${t.livello?' · '+esc(t.livello):''}${t.descrizione?' · '+esc(t.descrizione):''}</div></div>
-    <div class="right no-print"><button class="btn sm primary" data-act="use-template" data-id="${t.id}">➡️ Assegna a cliente</button>
+    <div class="right no-print"><button class="btn sm blue" data-act="tpl-pdf" data-id="${t.id}" title="Visualizza il PDF del modello senza assegnarlo">📄 Anteprima PDF</button>
+      <button class="btn sm primary" data-act="use-template" data-id="${t.id}">➡️ Assegna a cliente</button>
       <button class="btn sm outline" data-act="edit-template" data-id="${t.id}">✏️ Modifica</button>
       <button class="btn sm danger" data-act="del-template" data-id="${t.id}">✕</button></div></div>`;
 }
@@ -2165,9 +2156,9 @@ function viewTemplates(){
     <div class="row">
       <button class="btn primary" data-act="new-workout-empty">&#10035; Nuova scheda vuota</button>
       <button class="btn outline" data-act="import-workout">&#11014; Importa scheda</button>
-      <button class="btn outline" data-act="assign-template">&#128203; Da modello</button>
-      <a class="btn outline" href="PT-GENERATOR.html" style="text-decoration:none">&#129302; Genera con AI</a>
-      <a class="btn outline" href="import_schede.html" style="text-decoration:none">&#128196; Da CSV/TXT</a>
+      <button class="btn outline" data-act="assign-template">&#15803d; Da modello</button>
+      <a class="btn outline" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">&#129302; Genera con AI</a>
+      <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">&#1d4ed8; Da CSV/TXT</a>
     </div></div>
   <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Classificali per tipo (classica, circuito, full body...), numero di giorni e sesso (uomo/donna/unisex) e usa i filtri qui sotto per trovarli subito.</div>
   <div class="search">
@@ -2275,8 +2266,8 @@ function viewStrumenti(){
   return `<div class="topbar"><div><h2>Strumenti</h2><div class="sub">Apri il generatore AI e il convertitore CSV/TXT, poi importa il JSON in PT Manager</div></div></div>
   <div class="card"><h3>🛠️ Strumenti esterni</h3>
     <div class="row">
-      <a class="btn primary" href="PT-GENERATOR.html" style="text-decoration:none">🤖 Apri PT-GENERATOR (scheda AI)</a>
-      <a class="btn outline" href="import_schede.html" style="text-decoration:none">📄 Apri Importa Schede (CSV/TXT → JSON)</a>
+      <a class="btn primary" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">🤖 Apri PT-GENERATOR (scheda AI)</a>
+      <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Apri Importa Schede (CSV/TXT → JSON)</a>
       <button class="btn outline" data-act="nav" data-id="templates">📥 Vai a Importa scheda</button>
     </div>
     <div class="note">Tieni <b>PT-GENERATOR.html</b> e <b>import_schede.html</b> nella <b>stessa cartella di PT_Manager.html</b> (pendrive, PC o telefono): i pulsanti li aprono in una nuova scheda con la password <b>Crow.1976</b>. Dopo aver scaricato il JSON, torna in <b>Modelli</b> e usa <b>📥 Importa scheda</b> per aggiungerlo all'archivio (o <b>🗂️ Salva come modello</b>). I gruppi muscolari degli esercizi vengono riconosciuti e allineati automaticamente all'archivio esercizi.</div>
@@ -2387,18 +2378,18 @@ class PDFDoc{
 }
 function pdfHeader(d,title,sub){
   const s=DB.settings||{};
-  d.rect(0,d.H-66,d.W,66,[.043,.247,.235]);
+  d.rect(0,d.H-66,d.W,66,[.114,.310,.847]);
   d.text(d.m,d.H-30,title,16,true,[1,1,1]);
-  d.text(d.m,d.H-48,sub,9,false,[.78,.94,.92]);
+  d.text(d.m,d.H-48,sub,9,false,[.82,.90,.99]);
   if(s.trainer)d.text(d.W-d.m-190,d.H-30,s.trainer,9,true,[1,1,1]);
-  if(s.phone)d.text(d.W-d.m-190,d.H-44,s.phone,8,false,[.78,.94,.92]);
+  if(s.phone)d.text(d.W-d.m-190,d.H-44,s.phone,8,false,[.82,.90,.99]);
   d.y=d.H-84;
 }
 function pdfBox(d,lines){
   const h=lines.length*16+18;d.ensure(h+8);
   d.rect(d.m,d.y-h+10,d.W-2*d.m,h,[.96,.98,.98]);
   d.y-=4;
-  lines.forEach(ln=>{d.text(d.m+8,d.y,ln[0],8.5,true,[.35,.45,.45]);d.text(d.m+110,d.y,ln[1],8.5,false,[.1,.15,.2]);d.y-=16});
+  lines.forEach(ln=>{d.text(d.m+8,d.y,ln[0],8.5,true,[.25,.36,.55]);d.text(d.m+110,d.y,ln[1],8.5,false,[.1,.15,.2]);d.y-=16});
   d.y-=10;
 }
 function buildWorkoutPDF(w,client){
@@ -2413,9 +2404,9 @@ function buildWorkoutPDF(w,client){
   d.y-=24;
   (w.giorni||[]).forEach((g,gi)=>{
     d.ensure(70);
-    d.rect(d.m,d.y-4,d.W-2*d.m,24,[.06,.46,.43]);
+    d.rect(d.m,d.y-4,d.W-2*d.m,24,[.11,.25,.49]);
     d.text(d.m+8,d.y+2,`GIORNO ${gi+1} · ${g.nome||''}`,10.5,true,[1,1,1]);
-    if(g.focus)d.text(d.W-d.m-160,d.y+2,g.focus,8,false,[.85,.97,.95]);
+    if(g.focus)d.text(d.W-d.m-160,d.y+2,g.focus,8,false,[.86,.92,.99]);
     d.y-=42;
     if(g.note)d.para(d.m+4,g.note,d.W-2*d.m-8,8.5,false,[.3,.4,.45],11);d.y-=10;
     d.rect(d.m,d.y-3,d.W-2*d.m,16,[.93,.95,.96]);
@@ -2439,23 +2430,39 @@ function buildWorkoutPDF(w,client){
     d.y-=16;
   });
   if(w.progressioneNote){d.ensure(40);d.rect(d.m,d.y-4,d.W-2*d.m,16,[1,.96,.88]);d.text(d.m+6,d.y+2,'VARIAZIONI APPLICATE (PROGRESSIONE)',8.5,true,[.65,.4,.05]);d.y-=22;d.para(d.m+4,w.progressioneNote,d.W-2*d.m-8,8.5,false,[.4,.3,.1],11);d.y-=12}
-  if(w.noteGenerali){d.ensure(40);d.text(d.m,d.y,'NOTE GENERALI',9.5,true,[.06,.46,.43]);d.y-=18;d.para(d.m,w.noteGenerali,d.W-2*d.m,8.8,false,[.2,.25,.3],12);d.y-=12}
+  if(w.noteGenerali){d.ensure(40);d.text(d.m,d.y,'NOTE GENERALI',9.5,true,[.11,.25,.49]);d.y-=18;d.para(d.m,w.noteGenerali,d.W-2*d.m,8.8,false,[.2,.25,.3],12);d.y-=12}
   if(s.notePdf){d.ensure(30);d.y-=10;d.para(d.m,s.notePdf,d.W-2*d.m,8,false,[.5,.55,.6],10)}
   return d.build();
 }
 function pdfFilename(w,client){
   const safe=s=>String(s||'').replace(/[^\wàèéìòùÀÈÉÌÒÙ\s-]/g,'').trim().replace(/\s+/g,'_');
-  const cognome=safe(client?client.cognome:'')||'Scheda';
+  const cognome=safe(client?client.cognome:'')||safe(w.titolo||w.nome)||'Scheda';
   const nome=safe(client?client.nome:'')||'';
   const di=w.dataInizio?w.dataInizio.replace(/-/g,''):today().replace(/-/g,'');
-  const base=nome?`${cognome}_${nome}_${di}`:`${cognome}_${di}`;
+  const base=nome?`${cognome}_${nome}_${di}`:`${cognome}${w.dataInizio?'_'+di:''}`;
   return `${base}.pdf`.slice(0,110);
 }
-function saveWorkoutPDF(w,open=false){
+function previewWorkoutPDF(w){
   const c=DB.clients.find(x=>x.id===w.clienteId);
   const blob=buildWorkoutPDF(w,c),name=pdfFilename(w,c);
-  if(open){const u=URL.createObjectURL(blob);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),120000)}
-  else download(blob,name);
+  if(window.__pdfPreview&&window.__pdfPreview.url)URL.revokeObjectURL(window.__pdfPreview.url);
+  const url=URL.createObjectURL(blob);
+  window.__pdfPreview={blob,url,name};
+  const title=w.titolo||w.nome||'Modello';
+  modal('📄 Anteprima PDF · '+esc(title),`
+    <iframe src="${url}" type="application/pdf" title="Anteprima PDF ${esc(title)}"></iframe>
+    <div class="row no-print"><span class="small muted">Anteprima del PDF senza assegnazione a un cliente.</span><span class="spacer"></span>
+      <button class="btn outline sm" data-act="open-preview-pdf">↗️ Apri in nuova scheda</button>
+      <button class="btn primary sm" data-act="download-preview-pdf">💾 Scarica PDF</button>
+      <button class="btn outline sm" data-act="close-modal">Chiudi</button>
+    </div>`,{pdfPreview:true});
+  return blob;
+}
+function saveWorkoutPDF(w,open=false){
+  if(open)return previewWorkoutPDF(w);
+  const c=DB.clients.find(x=>x.id===w.clienteId);
+  const blob=buildWorkoutPDF(w,c);
+  download(blob,pdfFilename(w,c));
   return blob;
 }
 /* ============================ AREA CLIENTE (FILE AUTONOMO, SOLA LETTURA) ============================
@@ -2491,10 +2498,10 @@ function buildClientPortalHtml(c){
   return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le mie schede &middot; ${safe(c.cognome+' '+c.nome)}</title>
 <style>
-:root{--bg:#eef4f6;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#0f766e;--brand2:#0d9488;--brandSoft:#e4f6f2}
+:root{--bg:#f0f4fa;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#1d4ed8;--brand2:#2563eb;--brandSoft:#e8f0fe}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:900px;margin:0 auto;padding:20px 14px 48px}
-.hero{background:linear-gradient(135deg,#063b38,#0f766e);color:#e6f6f3;border-radius:16px;padding:22px;margin-bottom:16px}
+.hero{background:linear-gradient(135deg,#0b162b,#1d4ed8);color:#eaf1fb;border-radius:16px;padding:22px;margin-bottom:16px}
 .hero .brand{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:.85}
 .hero h1{margin:6px 0 2px;font-size:23px;letter-spacing:-.4px}.hero .sub{font-size:13px;opacity:.85}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(15,23,42,.05)}
@@ -2504,9 +2511,9 @@ h2{margin:2px 0 0;font-size:19px}h3{margin:0 0 10px;font-size:15px;color:var(--b
 .period,.meta{color:var(--muted);font-size:13px}.meta{margin:6px 0 14px}
 .day{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .tag{display:inline-block;background:var(--brandSoft);color:var(--brand);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
-.note{background:#f4f9fa;border-left:3px solid var(--brand2);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;margin:10px 0}
+.note{background:#f3f7fc;border-left:3px solid var(--brand2);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;margin:10px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f5f9fa}td small{display:block;color:var(--muted);font-size:11px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f4f7fb}td small{display:block;color:var(--muted);font-size:11px}
 .empty{text-align:center;color:var(--muted);padding:28px}footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 4px}
 @media(max-width:640px){table,thead,tbody,th,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:3px 0}td::before{content:attr(data-l);font-size:10px;text-transform:uppercase;color:var(--muted);display:block;font-weight:700}}
 </style></head><body><div class="wrap">
@@ -2530,8 +2537,8 @@ function clientPortalModal(cid){
     <div class="note">Verrà creato un <b>file HTML autonomo</b> con <b>solo le schede assegnate</b> di questo cliente (${list.length}): ${list.length?esc(list.map(w=>w.titolo).join(', ')):'nessuna'}.<br>
       Non contiene altri clienti, anagrafica, valutazioni, note interne né pulsanti di modifica: il cliente potrà solo leggerlo sul telefono o sul PC, anche offline.</div>
     <div class="row" style="margin-top:12px">
-      ${canFile?'<button class="btn green" data-act="portal-share" data-id="'+c.id+'">&#128228; Condividi su WhatsApp</button>':''}
-      <button class="btn primary" data-act="portal-download" data-id="'+c.id+'">&#128196; Scarica file HTML</button>
+      ${canFile?'<button class="btn green" data-act="portal-share" data-id="'+c.id+'">&#1d4ed8; Condividi su WhatsApp</button>':''}
+      <button class="btn primary" data-act="portal-download" data-id="'+c.id+'">&#1d4ed8; Scarica file HTML</button>
       <button class="btn outline" data-act="close-modal">Annulla</button>
     </div>
     <div class="small muted" style="margin-top:10px">Il file non si aggiorna da solo: quando assegni o modifichi una scheda, usa di nuovo <b>Area cliente</b> e reinvia il file aggiornato. Le schede in stato <b>Bozza</b> non vengono incluse.</div>`);
@@ -2539,7 +2546,7 @@ function clientPortalModal(cid){
 /* ============================ CONSULTA SCHEDA (MOBILE-FRIENDLY) + WHATSAPP ============================ */
 function viewWorkoutPreview(){
   const w=DB.workouts.find(x=>x.id===state.previewId);
-  if(!w){state.previewId=null;return DB.clients.find(x=>x.id===state.clientId)?viewClientDetail():viewWorkouts()}
+  if(!w){state.previewId=null;return DB.clients.find(x=>x.id===state.clientId)?viewClientDetail():viewTemplates()}
   const c=DB.clients.find(x=>x.id===w.clienteId);
   const back=()=>state.clientId===w.clienteId?'back-client':'back-workouts';
   const dur=workoutDurata(w);
@@ -2651,7 +2658,7 @@ document.addEventListener('click',async e=>{
       break;
     case 'finish-close': closeModal();DIRTY=false;window.close();toast('Puoi chiudere la scheda del browser');break;
     case 'back-clients': state.clientId=null;state.previewId=null;go('clients');break;
-    case 'back-workouts': state.workoutId=null;state.editor=null;state.previewId=null;go('workouts');break;
+    case 'back-workouts': state.workoutId=null;state.editor=null;state.previewId=null;go('templates');break;
     case 'back-client': state.previewId=null;go('clients',{clientId:state.clientId});break;
 
     /* --- CLIENTI --- */
@@ -3005,6 +3012,11 @@ document.addEventListener('click',async e=>{
       if(!DB.clients.length){toast('Crea prima un cliente per assegnare il modello','err');return}
       assignTemplateModal(DB.templates[0].id);break;
     }
+    case 'tpl-pdf':{
+      const t=DB.templates.find(x=>x.id===id);if(!t)return;
+      saveWorkoutPDF({...t,titolo:t.nome||'Modello',clienteId:''},true);
+      break;
+    }
     case 'use-template': assignTemplateModal(id);break;
     case 'confirm-assign-template':{
       const t=DB.templates.find(x=>x.id===id);if(!t)return;
@@ -3046,6 +3058,21 @@ document.addEventListener('click',async e=>{
       break;
     }
     /* --- PDF / WHATSAPP --- */
+    case 'download-preview-pdf':{
+      const p=window.__pdfPreview;if(p)download(p.blob,p.name);break;
+    }
+    case 'open-preview-pdf':{
+      const p=window.__pdfPreview;if(!p)return;
+      /* Chrome a volte mostra una scheda bianca navigando direttamente a un blob PDF:
+         si apre una scheda con un iframe che visualizza il PDF in modo affidabile. */
+      const win=window.open('','_blank');
+      if(!win){toast('Apri il PDF dall’anteprima oppure scaricalo','err');return}
+      win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>${esc(p.name)}</title>
+        <style>html,body{margin:0;height:100%;background:#f0f4fa}iframe{width:100%;height:100%;border:0}</style></head>
+        <body><iframe src="${p.url}" type="application/pdf"></iframe></body></html>`);
+      win.document.close();
+      break;
+    }
     case 'pdf-workout':{
       const w=DB.workouts.find(x=>x.id===id);if(w){saveWorkoutPDF(w);toast('PDF scaricato','ok')}break;
     }
@@ -3081,7 +3108,6 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.act==='search-clients'){state.search=t.value;const box=document.getElementById('clientList');if(box)box.innerHTML=clientListHtml();return}
   if(t.dataset.act==='search-templates'){state.tplSearch=t.value;const box=document.getElementById('tplList');if(box)box.innerHTML=templateListHtml();return}
-  if(t.dataset.act==='search-workouts'){state.search=t.value;const box=document.querySelector('#main .card .list');if(box)box.innerHTML=state.search?DB.workouts.filter(w=>{const c=DB.clients.find(x=>x.id===w.clienteId);return [w.titolo,w.obiettivo,c&&c.cognome,c&&c.nome].some(x=>String(x||'').toLowerCase().includes(state.search.toLowerCase()))}).map(workoutRow).join(''):DB.workouts.slice().sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||'')).map(workoutRow).join('');return}
   if(t.dataset.act==='pick-search'){window.__pick.q=t.value;const box=document.getElementById('pickList');if(box)box.innerHTML=pickListHtml();return}
   if(t.dataset.ed&&state.editor){
     state.editor[t.dataset.ed]=t.value;
