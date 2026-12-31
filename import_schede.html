@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Importa Schede Allenamento — PT Manager</title>
+<style>
+  :root{
+    --brand:#0f766e; --brand2:#0d9488; --brandSoft:#e4f6f2; --brandInk:#0b5c56;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --lineStrong:#cbd5e1;
+    --card:#ffffff; --bg:#f1f5f9; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+    --shadow:0 2px 10px rgba(15,23,42,.06); --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .app{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#0f766e);display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.35)}
+  h1{margin:0;font-size:20px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h3 .ico{font-size:18px}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--lineStrong);border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--lineStrong);border-radius:999px;background:#fff;cursor:pointer;user-select:none;font-size:13px;transition:.15s}
+  .chip input{margin:0;accent-color:var(--brand2)}
+  .chip:has(input:checked){background:var(--brandSoft);border-color:var(--brand2);color:var(--brandInk);font-weight:700}
+  button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
+  button.btn.primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.28)}
+  button.btn.outline{background:#fff;border:1px solid var(--lineStrong);color:var(--ink)}
+  button.btn.danger{background:#fee2e2;color:var(--danger)}
+  button.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  button.btn:disabled{opacity:.6;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  .muted{color:var(--muted);font-size:12.5px}
+  .small{font-size:12.5px}
+  .note{background:#f1f5f5;border-left:3px solid var(--brand2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px}
+  .note.warn{background:#fef3c7;border-left-color:var(--warn);color:#92400e}
+  .note.ok{background:#dcfce7;border-left-color:var(--ok);color:#166534}
+  .note.err{background:#fee2e2;border-left-color:var(--danger);color:#991b1b}
+  .hidden{display:none!important}
+  .table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .table th,.table td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  .table th{background:#f8fafc;font-size:11.5px;text-transform:uppercase;color:var(--muted)}
+  .map-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+  .map-row.ignored{background:#f8fafc;opacity:.75}
+  .map-idx{flex:0 0 28px;height:28px;border-radius:8px;background:var(--brandSoft);color:var(--brandInk);display:grid;place-items:center;font-size:12px;font-weight:800}
+  .map-head{flex:0 0 200px;min-width:0}
+  .map-sample{flex:1;min-width:0;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-sel{flex:0 0 240px}
+  .field-status{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;background:#eef2f5;color:var(--muted);white-space:nowrap}
+  .tag.ok{background:#dcfce7;color:#166534}
+  .tag.miss{background:#fef3c7;color:#92400e}
+  .workout{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:12px 0;overflow:hidden}
+  .workout .day-head{background:#ecfdf5;padding:10px 14px;border-bottom:1px solid #a7f3d0;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#065f46}
+  .workout .day-body{padding:10px 14px}
+  .ex-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9}
+  .ex-row:last-child{border-bottom:0}
+  .ex-name{flex:1;font-weight:600}
+  .ex-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+  #status{font-size:12.5px;margin-top:6px}
+  #importResult{margin-top:14px}
+  footer{margin-top:30px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:16px}
+  code{background:#eef2f5;padding:2px 6px;border-radius:4px;font-size:12px;color:#0f172a}
+  /* Login overlay */
+  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
+  .loginBox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+  .loginBox h2{margin:0 0 8px;font-size:18px}
+  .loginBox p{margin:0 0 18px;font-size:13px;color:var(--muted)}
+  .err{background:#fee2e2;border-left:3px solid var(--danger);color:#991b1b;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:10px;font-size:13px}
+  @media(max-width:720px){.map-head{flex:1 1 100%}.map-sample{flex:1 1 100%}.map-sel{flex:1 1 100%}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo">PT</div>
+    <div>
+      <h1>Importa Schede</h1>
+      <div class="sub">Importatore universale da CSV/TXT: mappa liberamente 5, 7, 9 o più colonne → esporta JSON per PT Manager</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h3><span class="ico">📥</span>1. Seleziona file</h3>
+    <p class="small muted">Carica un file <code>.csv</code> o <code>.txt</code>. Il sistema rileva il separatore (<code>;</code>, <code>,</code>, <code>|</code>, tab) e abbina automaticamente le colonne riconosciute; puoi cambiare ogni abbinamento o <b>ignorare</b> le colonne che non ti servono.</p>
+    <label class="f">
+      Seleziona file
+      <input type="file" id="csvFile" accept=".csv,.txt,text/csv">
+    </label>
+    <div class="row" style="margin-top:8px">
+      <label class="f" style="flex:0 0 180px;margin-bottom:0">
+        Separatore
+        <select id="csvSep">
+          <option value="auto">Auto (rilevamento)</option>
+          <option value=";">Punto e virgola (;)</option>
+          <option value=",">Virgola (,)</option>
+          <option value="|">Pipe (|)</option>
+          <option value="tab">Tab</option>
+        </select>
+      </label>
+      <label class="f" style="flex:0 0 250px;margin-bottom:0">
+        Riga intestazioni
+        <select id="headerMode">
+          <option value="auto" selected>Auto (cerca la riga giusta)</option>
+          <option value="first">Prima riga del file</option>
+          <option value="none">Nessuna (colonne numerate)</option>
+        </select>
+      </label>
+      <label class="f" style="flex:0 0 165px;margin-bottom:0">
+        Codifica file
+        <select id="fileEnc">
+          <option value="auto" selected>Auto (UTF-8 / Windows)</option>
+          <option value="UTF-8">UTF-8</option>
+          <option value="windows-1252">Windows-1252</option>
+        </select>
+      </label>
+    </div>
+    <div id="csvPreview" class="hidden"></div>
+  </div>
+
+  <div id="panelMap" class="hidden">
+    <div class="card">
+      <h3><span class="ico">🗺️</span>2. Mappatura colonne <span class="spacer"></span>
+        <button class="btn outline sm" id="btnAutoMap">🔍 Rileva automaticamente</button>
+        <button class="btn outline sm" id="btnIgnoreAll">🚫 Ignora tutte</button>
+        <button class="btn outline sm" id="btnMapBase">⚙️ 5 colonne base</button>
+      </h3>
+      <p class="small muted">Per ogni colonna scegli il campo PT Manager oppure <b>Ignora colonna</b>. Se più colonne hanno lo stesso campo, i loro valori vengono uniti. I campi base presenti in tutte le schede sono <b>Gruppo, Esercizio, Serie, Recupero, Note</b>; gli altri sono facoltativi.</p>
+      <div id="fieldStatus" class="field-status"></div>
+      <div id="csvMapContainer"></div>
+      <div style="margin-top:12px">
+        <button class="btn primary" id="btnProcessCSV" disabled>🔄 Processa importazione</button>
+        <button class="btn outline" id="btnResetCSV" style="margin-left:8px">↺ Ricarica file</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="importResult"></div>
+
+  <footer>Strumento esterno a PT Manager · Nessun dato inviato a server esterni · Tutto avviene nel tuo browser</footer>
+</div>
+
+<div id="loginOverlay">
+  <div class="loginBox">
+    <h2>🔐 Accesso a Importa Schede</h2>
+    <p>Inserisci la password per aprire lo strumento.</p>
+    <label class="f">Password<input type="password" id="loginPassword" placeholder="••••••••" autocomplete="off"></label>
+    <div id="loginErr" class="err hidden">Password errata, riprova.</div>
+    <button class="btn primary" id="btnLogin" type="button">Entra</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+/* Password di apertura */
+const OPEN_PASSWORD = 'Crow.1976';
+function checkLogin(){
+  const pw = $('#loginPassword');
+  if(pw.value === OPEN_PASSWORD){
+    $('#loginOverlay').classList.add('hidden');
+    $('#loginErr').classList.add('hidden');
+    pw.value = '';
+  } else {
+    $('#loginErr').classList.remove('hidden');
+    pw.value = '';
+    pw.focus();
+  }
+}
+$('#btnLogin').addEventListener('click', checkLogin);
+$('#loginPassword').addEventListener('keydown', function(e){ if(e.key === 'Enter') checkLogin(); });
+$('#loginPassword').focus();
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const addDays = (d,n)=>{const x=new Date((d||today())+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function downloadJSON(obj, name){
+  const blob = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function safeName(s){ return String(s||'').replace(/[^\wàèéìòùÀÈÉÌÒÙ\s-]/g,'').trim().replace(/\s+/g,'_')||'scheda'; }
+
+/* Campi disponibili: base + dettagli esercizio + intestazione scheda + ignora */
+const FIELD_GROUPS = [
+  {label:'Campi base (presenti in tutte le schede)', items:[
+    {key:'gruppo',label:'Gruppo muscolare'},
+    {key:'esercizio',label:'Esercizio'},
+    {key:'serie',label:'Serie'},
+    {key:'recupero',label:'Recupero'},
+    {key:'note',label:'Note / Metodo'}
+  ]},
+  {label:'Altri dettagli esercizio', items:[
+    {key:'serieReps',label:'Serie × Ripetizioni (split automatico)'},
+    {key:'reps',label:'Ripetizioni'},
+    {key:'carico',label:'Carico'},
+    {key:'tempo',label:'Tempo esecuzione'},
+    {key:'metodo',label:'Metodo'},
+    {key:'att',label:'Attrezzatura'},
+    {key:'gruppoSerie',label:'Gruppo serie (A1/A2)'}
+  ]},
+  {label:'Intestazione / dati scheda', items:[
+    {key:'titolo',label:'Titolo scheda'},
+    {key:'giorno',label:'Giorno / Seduta'},
+    {key:'dataInizio',label:'Data inizio'},
+    {key:'dataFine',label:'Data fine'},
+    {key:'obiettivo',label:'Obiettivo'},
+    {key:'livello',label:'Livello'},
+    {key:'sesso',label:'Sesso'},
+    {key:'formula',label:'Formula / Tipo'},
+    {key:'stato',label:'Stato'},
+    {key:'noteGenerali',label:'Note generali scheda'}
+  ]},
+  {label:'Non importare', items:[
+    {key:'ignore',label:'Ignora colonna'}
+  ]}
+];
+const ALL_TARGETS = FIELD_GROUPS.flatMap(g=>g.items);
+const FIELD_LABEL = Object.fromEntries(ALL_TARGETS.map(t=>[t.key,t.label]));
+const CORE_FIELDS = ['gruppo','esercizio','serie','recupero','note'];
+
+/* Rilevamento separatore sulle prime righe (fuori dalle virgolette) */
+function detectSep(text, forced){
+  if(forced && forced!=='auto') return forced === 'tab' ? '\t' : forced;
+  const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r\n|\n/).filter(l=>l.trim()).slice(0,5);
+  const counts = {';':0, ',':0, '|':0, '\t':0};
+  lines.forEach(line=>{
+    let inQ=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c==='"'){ if(inQ&&line[i+1]==='"'){i++} else inQ=!inQ; }
+      else if(!inQ && counts[c]!=null) counts[c]++;
+    }
+  });
+  let best=',', max=0;
+  for(const [k,v] of Object.entries(counts)){ if(v>max){max=v;best=k} }
+  return best;
+}
+
+/* Parsing CSV con supporto virgolette, BOM e campi con separatore interno */
+function parseCSV(text, sep, hasHeader){
+  text = String(text||'').replace(/^\uFEFF/,'');
+  const rows=[]; let row=[], cell='', inQ=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(inQ){
+      if(ch==='"'){
+        if(text[i+1]==='"'){ cell+='"'; i++ }
+        else inQ=false;
+      } else cell+=ch;
+    } else {
+      if(ch==='"' && cell.trim()===''){ inQ=true; cell='' }
+      else if(ch===sep){ row.push(cell.trim()); cell='' }
+      else if(ch==='\n'){ row.push(cell.trim()); if(row.some(v=>v!=='')) rows.push(row); row=[]; cell='' }
+      else if(ch!=='\r') cell+=ch;
+    }
+  }
+  row.push(cell.trim());
+  if(row.some(v=>v!=='')) rows.push(row);
+  if(!rows.length) return {headers:[],rows:[],allRows:[]};
+  const n=Math.max(...rows.map(r=>r.length));
+  if(hasHeader) return {headers:rows[0].map((h,i)=>h||('Colonna '+(i+1))), rows:rows.slice(1), allRows:rows};
+  return {headers:Array.from({length:n},(_,i)=>'Colonna '+(i+1)), rows:rows, allRows:rows};
+}
+
+/* Trova la riga di intestazioni anche se il file ha un'intestazione/titolo sopra */
+function splitHeader(rows, mode){
+  if(!rows.length) return {headerIdx:0,headers:[],rows:[],preamble:[]};
+  const n=Math.max(...rows.map(r=>r.length));
+  const numbered=Array.from({length:n},(_,i)=>'Colonna '+(i+1));
+  if(mode==='none') return {headerIdx:-1,headers:numbered,rows:rows,preamble:[]};
+  if(mode==='first') return {headerIdx:1,headers:rows[0].map((h,i)=>h||numbered[i]),rows:rows.slice(1),preamble:[]};
+  let best=0,bestScore=0;
+  rows.slice(0,25).forEach((r,i)=>{
+    const mapped=r.filter(h=>h&&h.length<=30).map(autoMapHeader).filter(k=>k!=='ignore');
+    const core=mapped.filter(k=>CORE_FIELDS.includes(k)).length;
+    const sc=mapped.length+core*2;
+    if(sc>bestScore){ bestScore=sc; best=i }
+  });
+  if(bestScore<3) best=0;
+  return {headerIdx:best+1,headers:rows[best].map((h,i)=>h||numbered[i]),rows:rows.slice(best+1),preamble:rows.slice(0,best)};
+}
+
+/* Auto-mappatura dal nome della colonna */
+function autoMapHeader(h){
+  const s=String(h||'').trim().toLowerCase().replace(/[_\-]+/g,' ');
+  const rules=[
+    ['serieReps',/ser\s*[\/\-x×]\s*rip|serie\s*[\/\-x×]\s*rep|ser\/rip|series\s*x\s*reps|^serie\/?ripetizioni?$/],
+    ['gruppoSerie',/gruppo\s*serie|gruppo\s*a1|super\s*serie|coppia|pair|^a1\/a2$/],
+    ['dataInizio',/data\s*inizio|^inizio$|start|dal\b/],
+    ['dataFine',/data\s*fine|^fine$|end|scadenza|al\b/],
+    ['noteGenerali',/note\s*generali|note\s*scheda/],
+    ['titolo',/titolo|nome\s*scheda|^scheda$|programma/],
+    ['giorno',/giorno|seduta|sessione|day\b|allenamento\b/],
+    ['gruppo',/gruppo|muscol|distretto|parte\s*del\s*corpo|zona|body\s*part/],
+    ['esercizio',/eserciz|movimento|attivit|exercise|nome\b|descrizione\s*eserc/],
+    ['serie',/serie|set\b|sets\b/],
+    ['reps',/rep|ripetiz/],
+    ['recupero',/recup|ripos|rest/],
+    ['carico',/carico|kg\b|peso\b|load|resistenza/],
+    ['tempo',/tempo|durata|sec\b|secondi|tempo\s*esec/],
+    ['metodo',/metodo|method|tecnica/],
+    ['att',/attrezz|strument|equip|^att\b/],
+    ['note',/note|osserv|comment|descriz|^obs\b|indicaz|consigli/],
+    ['obiettivo',/obiettiv|goal|target/],
+    ['livello',/livell|level/],
+    ['sesso',/sesso|sex|genere/],
+    ['formula',/formula|split|tipo\s*scheda/],
+    ['stato',/stato|status/]
+  ];
+  for(const [key,re] of rules){ if(re.test(s)) return key; }
+  return 'ignore';
+}
+
+/* Gruppi muscolari e alias allineati a PT Manager */
+const GRUPPI_MUSCOLARI=['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Gambe','Polpacci','Core','Cardio','Mobilità'];
+const GRUPPO_ALIAS={schiena:'Dorso',dorso:'Dorso',pettorali:'Petto',petto:'Petto',spalle:'Spalle',deltoidi:'Spalle',
+  gambe:'Gambe',quadricipiti:'Gambe',femorali:'Gambe',cosce:'Gambe',bicipiti:'Bicipiti',bicipite:'Bicipiti',
+  tricipiti:'Tricipiti',tricipite:'Tricipiti',polpacci:'Polpacci',addominali:'Core',core:'Core',addome:'Core',
+  cardio:'Cardio','mobilità':'Mobilità',mobilita:'Mobilità',addominale:'Core',glutei:'Gambe',lombare:'Dorso'};
+function normGruppo(raw,nome){
+  const s=String(raw||'').trim().toLowerCase();
+  if(GRUPPO_ALIAS[s]) return GRUPPO_ALIAS[s];
+  const hit=GRUPPI_MUSCOLARI.find(g=>g.toLowerCase()===s);
+  if(hit) return hit;
+  const n=String(nome||'').toLowerCase();
+  if(/panca|pettor|chest|press\b|croce/.test(n)) return 'Petto';
+  if(/stacco|remat|trazion|lat|schiena|dorso|pull/.test(n)) return 'Dorso';
+  if(/spalla|deltoid|shoulder|militar/.test(n)) return 'Spalle';
+  if(/bicip|curl/.test(n)) return 'Bicipiti';
+  if(/tricip|estensioni/.test(n)) return 'Tricipiti';
+  if(/polpacc|calf/.test(n)) return 'Polpacci';
+  if(/squat|affond|gambe|coscia|leg\b|stacchi\s*rumeni/.test(n)) return 'Gambe';
+  if(/addom|core|plank|crunch|addutt/.test(n)) return 'Core';
+  if(/corsa|bici|tapisan|ellittic|cardio/.test(n)) return 'Cardio';
+  if(/mobilit|stretch|allung/.test(n)) return 'Mobilità';
+  return '';
+}
+
+let currentParsed=null;
+let currentMap=[];
+
+function renderMapUI(){
+  const parsed=currentParsed;
+  const container=$('#csvMapContainer');
+  if(!parsed){container.innerHTML='';return}
+  const opts=FIELD_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(t=>`<option value="${t.key}">${esc(t.label)}</option>`).join('')}</optgroup>`).join('');
+  container.innerHTML=parsed.headers.map((h,i)=>{
+    const val=currentMap[i]||'ignore';
+    const sample=(parsed.rows[0]&&parsed.rows[0][i])||'';
+    return `<div class="map-row ${val==='ignore'?'ignored':''}" data-row="${i}">
+      <div class="map-idx">${i+1}</div>
+      <div class="map-head"><b>${esc(h)}</b></div>
+      <div class="map-sample" title="${esc(sample)}">es.: ${esc(sample||'—')}</div>
+      <div class="map-sel"><select class="map-select" data-col="${i}">${opts}</select></div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('.map-select').forEach(sel=>{
+    sel.value=currentMap[+sel.dataset.col]||'ignore';
+    sel.onchange=()=>{
+      currentMap[+sel.dataset.col]=sel.value;
+      sel.closest('.map-row').classList.toggle('ignored', sel.value==='ignore');
+      updateFieldStatus();
+    };
+  });
+  updateFieldStatus();
+  $('#btnProcessCSV').disabled = !currentMap.includes('esercizio');
+}
+function updateFieldStatus(){
+  const used=new Set(currentMap);
+  $('#fieldStatus').innerHTML=CORE_FIELDS.map(k=>`<span class="tag ${used.has(k)?'ok':'miss'}">${used.has(k)?'✓':'⚠'} ${esc(FIELD_LABEL[k])}</span>`).join('')+
+    `<span class="tag">${[...used].filter(k=>k!=='ignore'&&!CORE_FIELDS.includes(k)).length} altri campi mappati</span>`;
+  $('#btnProcessCSV').disabled = !used.has('esercizio');
+}
+
+function loadFile(){
+  const file=$('#csvFile').files[0];
+  if(!file) return;
+  const enc=$('#fileEnc').value;
+  const handleText=text=>{
+    const sep=detectSep(text, $('#csvSep').value);
+    const raw=parseCSV(text, sep, false);
+    const sh=splitHeader(raw.allRows, $('#headerMode').value);
+    const parsed={headers:sh.headers,rows:sh.rows,preamble:sh.preamble,headerIdx:sh.headerIdx};
+    currentParsed=parsed;
+    currentMap=parsed.headers.map(autoMapHeader);
+    const preview=$('#csvPreview');
+    preview.classList.remove('hidden');
+    preview.innerHTML=`<div class="card"><h3>📄 Anteprima file</h3>
+      <div class="small muted">Separatore: <code>${sep==='\t'?'TAB':esc(sep)}</code> · Riga intestazioni: <b>${sh.headerIdx>0?sh.headerIdx:'—'}</b>${sh.preamble.length?' · '+sh.preamble.length+' righe di intestazione/titolo prima della tabella':''} · Righe dati: ${parsed.rows.length} · Colonne: ${parsed.headers.length}</div>
+      <table class="table">
+        <thead><tr>${parsed.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${parsed.rows.slice(0,5).map(r=>`<tr>${parsed.headers.map((_,i)=>`<td>${esc(r[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+    renderMapUI();
+    $('#panelMap').classList.remove('hidden');
+    $('#importResult').innerHTML='';
+  };
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    let text=ev.target.result;
+    if(enc==='auto' && /\uFFFD/.test(text) && !/^\uFEFF/.test(text)){
+      const r2=new FileReader();
+      r2.onload=e2=>handleText(e2.target.result);
+      r2.readAsText(file,'windows-1252');
+    } else handleText(text);
+  };
+  reader.readAsText(file, enc==='auto'?'UTF-8':enc);
+}
+$('#csvFile').onchange=loadFile;
+$('#csvSep').onchange=loadFile;
+$('#headerMode').onchange=loadFile;
+$('#fileEnc').onchange=loadFile;
+
+$('#btnAutoMap').onclick=()=>{ if(!currentParsed)return; currentMap=currentParsed.headers.map(autoMapHeader); renderMapUI(); };
+$('#btnIgnoreAll').onclick=()=>{ if(!currentParsed)return; currentMap=currentParsed.headers.map(()=>'ignore'); renderMapUI(); };
+$('#btnMapBase').onclick=()=>{
+  if(!currentParsed)return;
+  currentMap=currentParsed.headers.map(()=>'ignore');
+  CORE_FIELDS.forEach((k,i)=>{ if(i<currentMap.length) currentMap[i]=k; });
+  renderMapUI();
+};
+$('#btnResetCSV').onclick=()=>{
+  $('#csvFile').value='';currentParsed=null;currentMap=[];
+  $('#csvPreview').classList.add('hidden');
+  $('#panelMap').classList.add('hidden');
+  $('#importResult').innerHTML='';
+  $('#btnProcessCSV').disabled=true;
+};
+
+/* Split di colonne combine tipo "4X20", "3x12", "12-10-8" */
+function splitSerieReps(v){
+  const s=String(v||'').trim();
+  if(!s) return {serie:'',reps:''};
+  const m=s.match(/^(\d+)\s*[xX×]\s*(.+)$/);
+  if(m) return {serie:m[1],reps:m[2].trim()};
+  const m2=s.match(/^(\d+)\s*[\/\-]\s*(\d+)$/);
+  if(m2) return {serie:m2[1],reps:m2[2]};
+  return {serie:s,reps:''};
+}
+function normRecupero(v){
+  const s=String(v||'').trim();
+  return /^\d+(\.\d+)?$/.test(s) ? s+'"' : s;
+}
+function joinVals(a,b){ return [a,b].filter(Boolean).join(' · ') }
+
+/* Estrae titolo e note dalle righe sopra la tabella (es. "PALESTRA 5.0", "NOTE: ...") */
+function preambleInfo(preamble){
+  const lines=(preamble||[]).map(r=>r.filter(Boolean).join(' ').trim()).filter(Boolean);
+  const titolo=lines[0]||'Scheda importata';
+  const note=lines.filter(l=>/^note\s*:/i.test(l)).map(l=>l.replace(/^note\s*:\s*/i,'')).join(' | ');
+  return {titolo,note};
+}
+
+/* Costruisce uno o più workout dal file */
+function buildWorkouts(parsed, map){
+  const idx={};
+  ALL_TARGETS.forEach(t=>{ idx[t.key]=map.map((v,i)=>v===t.key?i:-1).filter(i=>i>=0) });
+  const get=(row,key)=>{
+    const vals=idx[key].map(i=>String(row[i]||'').trim()).filter(Boolean);
+    return [...new Set(vals)].join(' · ');
+  };
+  const pre=preambleInfo(parsed.preamble);
+  const schede=new Map();
+  let currentGiorno='';
+  parsed.rows.forEach(row=>{
+    const nome=get(row,'esercizio');
+    const giornoVal=get(row,'giorno');
+    if(giornoVal) currentGiorno=giornoVal;
+    if(!nome) return;
+    const titolo=get(row,'titolo')||pre.titolo;
+    const giorno=currentGiorno||'Giorno 1';
+    if(!schede.has(titolo)) schede.set(titolo,new Map());
+    const giorniMap=schede.get(titolo);
+    if(!giorniMap.has(giorno)) giorniMap.set(giorno,[]);
+    const sr=splitSerieReps(get(row,'serieReps'));
+    const gruppo=normGruppo(get(row,'gruppo'),nome);
+    giorniMap.get(giorno).push({
+      nome,
+      gruppo,
+      gruppoMuscolare:gruppo,
+      att:get(row,'att'),
+      serie:joinVals(get(row,'serie'),sr.serie),
+      reps:joinVals(get(row,'reps'),sr.reps),
+      carico:get(row,'carico'),
+      recupero:normRecupero(get(row,'recupero')),
+      tempo:get(row,'tempo'),
+      note:get(row,'note'),
+      gruppoSerie:get(row,'gruppoSerie'),
+      metodo:get(row,'metodo'),
+      liv:[],mode:[],avoid:[]
+    });
+  });
+  const workouts=[];
+  schede.forEach((giorniMap,titolo)=>{
+    const giorni=[];
+    let n=1;
+    giorniMap.forEach((esercizi,nomeGiorno)=>{
+      if(!esercizi.length)return;
+      giorni.push({nome:nomeGiorno||`Giorno ${n}`,focus:'',durata:60,note:'',esercizi});
+      n++;
+    });
+    if(!giorni.length)return;
+    workouts.push({
+      id:'imp_'+uid(),
+      titolo,
+      clienteId:'',
+      stato:'bozza',
+      tipo:'nuova',
+      formula:'classica',
+      sesso:'unisex',
+      livello:'Intermedio',
+      obiettivo:'',
+      tempo:60,
+      sedute:giorni.length,
+      durataSettimane:1,
+      dataInizio:today(),
+      dataFine:addDays(today(),27),
+      noteGenerali:pre.note||'Scheda importata da file esterno',
+      giorni
+    });
+  });
+  return workouts;
+}
+
+function previewHtml(w,num){
+  const tot=w.giorni.reduce((a,g)=>a+g.esercizi.length,0);
+  let html=`<div class="card"><h3>📋 Scheda ${num}: ${esc(w.titolo)}
+      <span class="spacer"></span><span class="tag">${w.giorni.length} giorni</span><span class="tag">${tot} esercizi</span>
+      <button class="btn primary sm" data-dl="${num}">💾 Scarica JSON</button></h3>`;
+  w.giorni.forEach(g=>{
+    html+=`<div class="workout">
+      <div class="day-head">📅 ${esc(g.nome)} · ${g.esercizi.length} esercizi</div>
+      <div class="day-body"><div style="display:flex;flex-direction:column">`;
+    g.esercizi.forEach(e=>{
+      html+=`<div class="ex-row">
+        <div class="ex-name">${e.gruppo?`<span class="tag ok">${esc(e.gruppo)}</span> `:''}${esc(e.nome)}</div>
+        <div class="ex-meta">
+          ${e.serie?`<span class="tag">🔢 ${esc(e.serie)}</span>`:''}
+          ${e.reps?`<span class="tag">↻ ${esc(e.reps)}</span>`:''}
+          ${e.carico?`<span class="tag">🏋️ ${esc(e.carico)}</span>`:''}
+          ${e.recupero?`<span class="tag">⏱ ${esc(e.recupero)}</span>`:''}
+          ${e.tempo?`<span class="tag">⏱️ ${esc(e.tempo)}</span>`:''}
+          ${e.gruppoSerie?`<span class="tag">🔗 ${esc(e.gruppoSerie)}</span>`:''}
+          ${e.metodo?`<span class="tag">⚙️ ${esc(e.metodo)}</span>`:''}
+          ${e.att?`<span class="tag">🛠 ${esc(e.att)}</span>`:''}
+          ${e.note?`<span class="tag">📝 ${esc(e.note)}</span>`:''}
+        </div>
+      </div>`;
+    });
+    html+=`</div></div></div>`;
+  });
+  return html+`</div>`;
+}
+
+$('#btnProcessCSV').onclick=()=>{
+  if(!currentParsed)return;
+  const workouts=buildWorkouts(currentParsed,currentMap);
+  if(!workouts.length){
+    $('#importResult').innerHTML='<div class="note err">Nessun esercizio trovato: controlla di aver mappato la colonna «Esercizio» e che le righe dati non siano vuote.</div>';
+    return;
+  }
+  const tot=workouts.reduce((n,w)=>n+w.giorni.reduce((m,g)=>m+g.esercizi.length,0),0);
+  let html=`<div class="card note ok"><h3>✅ Importazione completata</h3>
+    <div class="row"><span class="tag">${workouts.length} ${workouts.length===1?'scheda':'schede'}</span><span class="tag">${tot} esercizi totali</span></div>`;
+  if(workouts.length===1){
+    html+=`<div class="row" style="margin-top:10px"><button class="btn primary sm" id="btnDownloadJSON">💾 Scarica JSON per PT Manager</button>
+      <button class="btn outline sm" id="btnCopyJSON">📋 Copia JSON</button></div>`;
+  } else {
+    html+=`<div class="row" style="margin-top:10px"><button class="btn primary sm" id="btnDownloadAll">💾 Scarica tutte (${workouts.length} schede)</button>
+      <button class="btn outline sm" id="btnCopyJSON">📋 Copia JSON di tutte</button></div>`;
+  }
+  html+=`</div>`;
+  workouts.forEach((w,i)=>{ html+=previewHtml(w,i+1) });
+  $('#importResult').innerHTML=html;
+
+  const exportObj=workouts.length===1?workouts[0]:{workouts};
+  const exportName=workouts.length===1?`Scheda_${safeName(workouts[0].titolo)}.json`:'Schede_importate.json';
+  const bindDl=(sel,obj,name)=>{const b=$(sel);if(b)b.onclick=()=>downloadJSON(obj,name)};
+  bindDl('#btnDownloadJSON',exportObj,exportName);
+  bindDl('#btnDownloadAll',exportObj,exportName);
+  $('#importResult').querySelectorAll('[data-dl]').forEach(b=>{
+    b.onclick=()=>{const w=workouts[+b.dataset.dl-1];downloadJSON(w,`Scheda_${safeName(w.titolo)}.json`)};
+  });
+  const cp=$('#btnCopyJSON');
+  if(cp)cp.onclick=()=>{
+    navigator.clipboard.writeText(JSON.stringify(exportObj,null,2)).then(()=>{
+      cp.textContent='✅ Copiato';
+      setTimeout(()=>cp.textContent='📋 Copia JSON',1200);
+    });
+  };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1089 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PT-GENERATOR — Generatore Schede AI Gemini</title>
+<style>
+  :root{
+    --brand:#0f766e; --brand2:#0d9488; --brandSoft:#e4f6f2; --brandInk:#0b5c56;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --lineStrong:#cbd5e1;
+    --card:#ffffff; --bg:#f1f5f9; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+    --shadow:0 2px 10px rgba(15,23,42,.06); --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .app{max-width:980px;margin:0 auto;padding:24px 16px 100px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#0f766e);display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.35)}
+  h1{margin:0;font-size:20px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .card h3 .ico{font-size:18px}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--lineStrong);border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--lineStrong);border-radius:999px;background:#fff;cursor:pointer;user-select:none;font-size:13px;transition:.15s}
+  .chip input{margin:0;accent-color:var(--brand2)}
+  .chip:has(input:checked){background:var(--brandSoft);border-color:var(--brand2);color:var(--brandInk);font-weight:700}
+  button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
+  button.btn.primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.28)}
+  button.btn.outline{background:#fff;border:1px solid var(--lineStrong);color:var(--ink)}
+  button.btn.danger{background:#fee2e2;color:var(--danger)}
+  button.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  button.btn:disabled{opacity:.6;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  .muted{color:var(--muted);font-size:12.5px}
+  .small{font-size:12.5px}
+  .note{background:#f1f5f5;border-left:3px solid var(--brand2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px}
+  .note.warn{background:#fef3c7;border-left-color:var(--warn);color:#92400e}
+  .note.ok{background:#dcfce7;border-left-color:var(--ok);color:#166534}
+  .note.err{background:#fee2e2;border-left-color:var(--danger);color:#991b1b}
+  .hidden{display:none}
+  .table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .table th,.table td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  .table th{background:#f8fafc;font-size:11.5px;text-transform:uppercase;color:var(--muted)}
+  .workout{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:12px 0;overflow:hidden}
+  .workout .day-head{background:#ecfdf5;padding:10px 14px;border-bottom:1px solid #a7f3d0;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#065f46}
+  .workout .day-body{padding:10px 14px}
+  .ex-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f1f5f9}
+  .ex-row:last-child{border-bottom:0}
+  .ex-name{flex:1;font-weight:600}
+  .ex-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;background:#eef2f5;color:var(--muted);white-space:nowrap}
+  #apiStatus,#genStatus{font-size:12.5px;margin-top:6px}
+  #importResult{margin-top:14px}
+  footer{margin-top:30px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:16px}
+  code{background:#eef2f5;padding:2px 6px;border-radius:4px;font-size:12px;color:#0f172a}
+  /* Login overlay */
+  #loginOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:1000}
+  .loginBox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+  .loginBox h2{margin:0 0 8px;font-size:18px}
+  .loginBox p{margin:0 0 20px;font-size:13px;color:var(--muted)}
+  /* Day blocks custom */
+  .day-block{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff}
+  .day-head-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .day-title{font-weight:700}
+  .day-num{background:var(--brand);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo">PT</div>
+    <div>
+      <h1>PT-GENERATOR</h1>
+      <div class="sub">Generatore schede di allenamento con AI gratuita (pool automatico, no login) · Esporta JSON, PDF ed Excel per PT Manager</div>
+    </div>
+  </header>
+
+  <!-- AI -->
+  <div class="card">
+    <h3><span class="ico">🤖</span>AI gratuita (pool automatico, nessuna API key)</h3>
+    <div class="note ok" style="margin-top:0">
+      <b>Nessuna configurazione richiesta.</b> Il generatore usa un pool di endpoint AI gratuiti senza login e prova automaticamente il successivo se uno è occupato o non risponde.
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn outline sm" id="btnTestApi" type="button">Test connessione AI</button>
+      <span id="apiStatus" class="small muted"></span>
+    </div>
+    <div class="small muted" style="margin-top:8px">Modalità sicura per GitHub/public: nessuna API key salvata nel codice. I servizi gratuiti pubblici possono essere occasionalmente lenti o sovraccarichi.</div>
+  </div>
+
+  <!-- GENERATORE -->
+  <div id="panelGen" class="hidden">
+    <div class="card">
+      <h3><span class="ico">🛠️</span>1. Tipo di creazione</h3>
+      <div class="checks" style="margin-bottom:12px">
+        <label class="chip"><input type="radio" name="creazione" value="nuova" checked> Nuova scheda</label>
+        <label class="chip"><input type="radio" name="creazione" value="progressione"> Progressione da modello esistente</label>
+      </div>
+
+      <label class="f">
+        Nome della scheda (facoltativo — se lo inserisci, verrà usato esattamente così)
+        <input type="text" id="gTitolo" placeholder="Es. Scheda A · Ipertrofia · Mario Rossi">
+      </label>
+
+      <!-- NUOVA SCHEDA -->
+      <div id="boxNuova">
+        <label class="f">
+          Tipo di scheda / split
+          <select id="gSplit">
+            <option value="ppl">Push / Pull / Legs (min 2 sedute)</option>
+            <option value="ul">Upper / Lower (min 2 sedute)</option>
+            <option value="fullbody">Full Body (min 1 seduta)</option>
+            <option value="custom">Personalizzato (scegli gruppi per ogni seduta)</option>
+          </select>
+        </label>
+        <label class="f" id="boxGiorniLabel">
+          Numero sedute / settimana
+          <input type="number" id="gGiorni" value="3" min="1" max="7">
+        </label>
+        <div id="splitInfo" class="small muted" style="margin-top:4px"></div>
+        <div id="boxCustomGiorni" class="hidden" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#f8fafc">
+          <div class="small muted" style="margin-bottom:8px">Seleziona i gruppi muscolari da inserire in ogni seduta</div>
+          <div id="customGiorniContainer"></div>
+        </div>
+      </div>
+
+      <!-- PROGRESSIONE -->
+      <div id="boxProgressione" class="hidden" style="margin-top:12px">
+        <label class="f">
+          Modello di partenza
+          <select id="gModelloBase"></select>
+        </label>
+        <label class="f">
+          Note per la progressione (cosa cambiare / intensificare)
+          <textarea id="gProgNote" rows="2" placeholder="Es. aumenta carico del 5%, sostituisci squat con leg press, aggiungi esercizio per i polpacci..."></textarea>
+        </label>
+      </div>
+
+      <div class="row" style="margin-bottom:4px">
+        <label class="f" style="flex:0 0 170px">
+          Livello
+          <select id="gLiv">
+            <option>Principiante</option>
+            <option selected>Intermedio</option>
+            <option>Avanzato</option>
+          </select>
+        </label>
+        <label class="f" style="flex:0 0 170px">
+          Sesso / destinatario
+          <select id="gSesso">
+            <option value="unisex">Unisex</option>
+            <option value="uomo">Uomo</option>
+            <option value="donna">Donna</option>
+          </select>
+        </label>
+        <label class="f" style="flex:0 0 160px">
+          Durata seduta (min)
+          <input type="number" id="gTempo" value="60" min="15" max="180">
+        </label>
+        <label class="f" style="flex:0 0 180px">
+          Durata mesociclo (settimane)
+          <input type="number" id="gSettimane" value="4" min="1" max="24">
+        </label>
+      </div>
+
+      <label class="f">
+        Obiettivo
+        <select id="gObj">
+          <option value="ipertrofia">Ipertrofia / Massa</option>
+          <option value="dimagrimento">Dimagrimento / Definizione</option>
+          <option value="forza">Forza massimale</option>
+          <option value="resistenza">Resistenza muscolare</option>
+          <option value="tonificazione">Tonificazione</option>
+          <option value="mobilita">Mobilità / Riabilitazione</option>
+          <option value="performance">Performance / Potenza</option>
+        </select>
+      </label>
+
+      <label class="f">
+        Metodi di allenamento
+        <div class="checks" id="metodiContainer">
+          <label class="chip"><input type="checkbox" name="gMetodo" value="classica" checked> Classica (serie × reps)</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="circuito"> Circuito</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="superserie"> Superserie (A1/A2)</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="triset"> Triset (A1/A2/A3)</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="piramidale"> Piramidale</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="piramide_rovesciata"> Piramide rovesciata</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="emom"> EMOM</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="amrap"> AMRAP</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="dropset"> Drop set</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="restpause"> Rest-pause</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="tempo"> Tempo controllato</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="isometrica"> Isometrica</label>
+          <label class="chip"><input type="checkbox" name="gMetodo" value="lineare"> Progressione lineare</label>
+        </div>
+      </label>
+
+      <label class="f">
+        Attrezzature disponibili
+        <div class="checks">
+          <label class="chip"><input type="checkbox" name="gAtt" value="bodyweight" checked> Corpo libero</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="macchine"> Macchine / Cavi / Smith</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="manubri"> Manubri</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="bilanciere"> Bilanciere</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="kettlebell"> Kettlebell</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="elastici"> Elastici / Band</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="trx"> TRX / Sospensione</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="palla"> Fitball</label>
+          <label class="chip"><input type="checkbox" name="gAtt" value="step"> Step / Rialzo</label>
+        </div>
+      </label>
+
+      <label class="f">
+        Problematiche / infortuni / limitazioni (da evitare)
+        <textarea id="gProb" rows="2" placeholder="Es. ginocchio destro, lombare, spalla, niente salti..."></textarea>
+      </label>
+
+      <label class="f">
+        Note / indicazioni per l'AI (facoltativo)
+        <textarea id="gNote" rows="2" placeholder="Es. focus gambe, preferenza carichi pesanti, no bilanciere..."></textarea>
+      </label>
+
+      <div class="row">
+        <button class="btn primary" id="btnGenerate">⚡ Genera scheda</button>
+        <span id="genStatus" class="small muted" style="margin-left:10px"></span>
+      </div>
+    </div>
+
+    <div id="panelResult" class="hidden"></div>
+
+    <!-- Elenco modelli salvati -->
+    <div id="boxModelli" class="card" style="margin-top:16px">
+      <h3><span class="ico">📦</span>Modelli salvati (progressioni future)</h3>
+      <div id="listaModelli"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Login overlay -->
+<div id="loginOverlay">
+  <div class="loginBox">
+    <h2>🔐 Accesso</h2>
+    <p>Inserisci la password per aprire PT-GENERATOR.</p>
+    <label class="f">
+      Password
+      <input type="password" id="loginPassword" placeholder="●●●●●●●●">
+    </label>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn primary" id="btnLogin" type="button">Entra</button>
+    </div>
+    <div id="loginErr" class="note err hidden" style="margin-top:12px">Password errata.</div>
+  </div>
+</div>
+
+<script>
+/* ===== UTILITY ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const addDays = (d,n)=>{const x=new Date((d||today())+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+function downloadJSON(obj, name){
+  downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}), name);
+}
+
+function safeName(s){ return String(s||'').replace(/[^\wàèéìòùÀÈÉÌÒÙ\s-]/g,'').trim().replace(/\s+/g,'_')||'scheda'; }
+
+/* ===== COSTANTI ===== */
+const GRUPPI = ['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Gambe','Polpacci','Core','Cardio','Mobilità'];
+const METODI = [
+  {id:'classica',l:'Classica (serie × reps)'},
+  {id:'circuito',l:'Circuito'},
+  {id:'superserie',l:'Superserie (A1/A2)'},
+  {id:'triset',l:'Triset (A1/A2/A3)'},
+  {id:'piramidale',l:'Piramidale'},
+  {id:'piramide_rovesciata',l:'Piramide rovesciata'},
+  {id:'emom',l:'EMOM'},
+  {id:'amrap',l:'AMRAP'},
+  {id:'dropset',l:'Drop set'},
+  {id:'restpause',l:'Rest-pause'},
+  {id:'tempo',l:'Tempo controllato'},
+  {id:'isometrica',l:'Isometrica'},
+  {id:'lineare',l:'Progressione lineare'}
+];
+const SPLIT_MIN = {ppl:2, ul:2, fullbody:1, custom:1};
+
+/* Stato modelli */
+let modelli = JSON.parse(localStorage.getItem('ptgen_modelli')||'[]');
+
+/* Login */
+const PASSWORD = 'Crow.1976';
+
+// Pool gratuito "no login" (endpoint pubblici). L'ordine conta: si prova in sequenza.
+// Nessuna API key, nessun account.
+const FREE_TEXT_POOL = [
+  { id:'pollinations-openai', type:'openai-chat', url:'https://text.pollinations.ai/openai', model:'openai' },
+  { id:'pollinations-openai-fast', type:'openai-chat', url:'https://text.pollinations.ai/openai', model:'openai-fast' },
+  { id:'pollinations-mistral', type:'openai-chat', url:'https://text.pollinations.ai/openai', model:'mistral' },
+  { id:'pollinations-llama', type:'openai-chat', url:'https://text.pollinations.ai/openai', model:'llama' },
+  { id:'pollinations-qwen-coder', type:'openai-chat', url:'https://text.pollinations.ai/openai', model:'qwen-coder' },
+  // Fallback GET semplice (meno affidabile per JSON, ma senza key/CORS preflight)
+  { id:'pollinations-get', type:'pollinations-get', url:'https://text.pollinations.ai/', model:'openai' }
+];
+
+function getApiConfig(){
+  return { provider:'freepool', key:'', model:'auto', url:'' };
+}
+function applyApiConfigToUI(){
+  const st = document.getElementById('apiStatus');
+  if(st){ st.textContent = 'Pool attivo: endpoint gratuiti senza login (nessuna API key).'; st.style.color = '#64748b'; }
+}
+
+/* ===== LOGIN ===== */
+function checkLogin(){
+  const pw = document.getElementById('loginPassword').value;
+  if(pw === PASSWORD){
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('panelGen').classList.remove('hidden');
+    renderListaModelli();
+    applyApiConfigToUI();
+  } else {
+    const err = document.getElementById('loginErr');
+    err.classList.remove('hidden');
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginPassword').focus();
+  }
+}
+
+document.getElementById('btnLogin').addEventListener('click', checkLogin);
+document.getElementById('loginPassword').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') checkLogin();
+});
+
+document.getElementById('btnTestApi').addEventListener('click', async function(){
+  const btn = this;
+  const st = document.getElementById('apiStatus');
+  btn.disabled = true;
+  st.textContent = '⏳ Test connessione pool gratuito in corso...';
+  st.style.color = '#d97706';
+  try {
+    const txt = await callAI('Rispondi solo con: OK', null, { maxTokens: 20, temperature: 0, expectJson: false });
+    st.textContent = '✅ Pool AI attivo. Risposta: ' + String(txt).trim().slice(0,40);
+    st.style.color = '#166534';
+  } catch(err){
+    st.textContent = '❌ ' + err.message;
+    st.style.color = '#991b1b';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ===== INTERFACCIA DINAMICA ===== */
+function toggleCreazione(){
+  const tipo = document.querySelector('input[name="creazione"]:checked');
+  const isNuova = tipo && tipo.value === 'nuova';
+  const boxNuova = document.getElementById('boxNuova');
+  const boxProg = document.getElementById('boxProgressione');
+  if(boxNuova) boxNuova.style.display = isNuova ? 'block' : 'none';
+  if(boxProg) boxProg.style.display = isNuova ? 'none' : 'block';
+  if(!isNuova) renderModelliSelect();
+}
+
+document.querySelectorAll('input[name="creazione"]').forEach(function(r){
+  r.addEventListener('change', toggleCreazione);
+});
+
+function aggiornaInfoSplit(){
+  const v = document.getElementById('gSplit').value;
+  const info = document.getElementById('splitInfo');
+  const giorniInput = document.getElementById('gGiorni');
+  const min = SPLIT_MIN[v]||1;
+  giorniInput.min = min;
+  if(parseInt(giorniInput.value) < min) giorniInput.value = min;
+  const boxCustom = document.getElementById('boxCustomGiorni');
+  if(boxCustom) boxCustom.style.display = v === 'custom' ? 'block' : 'none';
+  if(info){
+    const txt = v==='ppl' ? 'Push / Pull / Legs: minimo 2 sedute (es. PPL, PP, PPLPPL...)'
+      : v==='ul' ? 'Upper / Lower: minimo 2 sedute (es. UL, ULUL...)'
+      : v==='fullbody' ? 'Full Body: minimo 1 seduta (es. 1x, 2x o 3x a settimana)'
+      : 'Personalizzato: scegli tu i gruppi muscolari per ogni singola seduta';
+    info.textContent = txt;
+  }
+  if(v === 'custom'){
+    costruisciCustomGiorni(parseInt(document.getElementById('gGiorni').value) || min);
+  }
+}
+
+document.getElementById('gSplit').addEventListener('change', aggiornaInfoSplit);
+document.getElementById('gGiorni').addEventListener('change', function(){
+  if(document.getElementById('gSplit').value === 'custom'){
+    costruisciCustomGiorni(parseInt(this.value) || 1);
+  }
+  aggiornaInfoSplit();
+});
+
+function costruisciCustomGiorni(n){
+  const box = document.getElementById('customGiorniContainer');
+  if(!box) return;
+  box.innerHTML = '';
+  n = Math.max(1, Math.min(7, n || 1));
+  for(let i=0;i<n;i++){
+    const gruppiHtml = GRUPPI.map(function(g){
+      return '<label class="chip"><input type="checkbox" class="cgGruppo" data-day="'+i+'" value="'+g+'">'+g+'</label>';
+    }).join('');
+    box.innerHTML += '<div class="day-block"><div class="day-head-title"><span class="day-title">Giorno '+(i+1)+'</span><span class="day-num">'+(i+1)+'</span></div><div class="checks">'+gruppiHtml+'</div></div>';
+  }
+}
+
+/* ===== MODELLI ===== */
+function renderModelliSelect(){
+  const sel = document.getElementById('gModelloBase');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">— Scegli un modello —</option>';
+  modelli.forEach(function(m,i){
+    sel.innerHTML += '<option value="'+i+'">'+esc(m.titolo||'Senza titolo')+' ('+m.giorni.length+' giorni)</option>';
+  });
+}
+
+function renderListaModelli(){
+  const box = document.getElementById('listaModelli');
+  if(!box) return;
+  if(!modelli.length){
+    box.innerHTML = '<div class="small muted">Nessun modello salvato ancora. Genera una scheda per crearne uno.</div>';
+    return;
+  }
+  box.innerHTML = modelli.map(function(m,i){
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff"><div class="row"><div><b>'+esc(m.titolo||'Senza titolo')+'</b> <span class="tag">'+esc(m.livello||'')+'</span> <span class="tag">'+esc(m.obiettivo||'')+'</span></div><div class="small">'+m.giorni.length+' giorni · '+(m.giorni.reduce(function(a,g){return a+(g.esercizi||[]).length;},0))+' esercizi</div></div><div class="small muted">'+esc(m.noteGenerali||'').slice(0,120)+(esc(m.noteGenerali||'').length>120?'…':'')+'</div><div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="usaModello('+i+')">Usa come base</button> <button class="btn sm danger" onclick="eliminaModello('+i+')">Elimina</button></div></div>';
+  }).join('');
+}
+
+window.usaModello = function(i){
+  const m = modelli[i];
+  if(!m) return;
+  document.getElementById('gSplit').value = 'custom';
+  aggiornaInfoSplit();
+  document.getElementById('boxCustomGiorni').style.display = 'block';
+  costruisciCustomGiorni(m.giorni.length);
+  m.giorni.forEach(function(g,idx){
+    var checks = document.querySelectorAll('.cgGruppo[data-day="'+idx+'"]');
+    checks.forEach(function(cb){ cb.checked = (g.gruppi||[]).indexOf(cb.value) >= 0; });
+  });
+  document.getElementById('gLiv').value = m.livello||'Intermedio';
+  document.getElementById('gObj').value = m.obiettivo||'ipertrofia';
+  document.getElementById('gTempo').value = m.tempo||60;
+  document.getElementById('gSettimane').value = m.durataSettimane||4;
+  document.getElementById('gSesso').value = m.sesso||'unisex';
+  document.getElementById('gNote').value = m.noteGenerali||'';
+  var status = document.getElementById('genStatus');
+  if(status){ status.textContent = '✅ Modello caricato. Modifica i parametri e rigenera.'; status.style.color = '#166534'; }
+};
+
+window.eliminaModello = function(i){
+  if(!confirm('Eliminare questo modello?')) return;
+  modelli.splice(i,1);
+  localStorage.setItem('ptgen_modelli', JSON.stringify(modelli));
+  renderListaModelli();
+  renderModelliSelect();
+};
+
+/* ===== PROMPT AI ===== */
+function buildPrompt(cfg){
+  const att = Array.from(document.querySelectorAll('input[name="gAtt"]:checked')).map(function(x){return x.value;});
+  const attMap = {bodyweight:'Corpo libero',macchine:'Macchine / Cavi / Smith',manubri:'Manubri',bilanciere:'Bilanciere',kettlebell:'Kettlebell',elastici:'Elastici / Band',trx:'TRX',palla:'Fitball',step:'Step'};
+  const attrezzature = att.map(function(a){return attMap[a]||a;}).join(', ') || 'nessuna (solo corpo libero)';
+
+  const metodiSel = Array.from(document.querySelectorAll('input[name="gMetodo"]:checked')).map(function(x){return x.value;});
+  const metodiDescrizione = metodiSel.length ? metodiSel.join(', ') : 'classica';
+
+  let splitDescrizione = '';
+  if(cfg.split === 'custom'){
+    splitDescrizione = 'GIORNI PERSONALIZZATI:\n';
+    cfg.gruppiGiorni.forEach(function(g,i){ splitDescrizione += '- Giorno '+(i+1)+' ('+g.nome+'): '+g.gruppi.join(', ')+'\n'; });
+  } else {
+    const predef = {
+      ppl: [
+        {nome:'Giorno 1 - Push', gruppi:['Petto','Spalle','Tricipiti']},
+        {nome:'Giorno 2 - Pull', gruppi:['Dorso','Bicipiti']},
+        {nome:'Giorno 3 - Legs', gruppi:['Gambe','Polpacci','Core']}
+      ],
+      ul: [
+        {nome:'Giorno 1 - Upper', gruppi:['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Core']},
+        {nome:'Giorno 2 - Lower', gruppi:['Gambe','Polpacci','Core']},
+        {nome:'Giorno 3 - Upper B', gruppi:['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Core']},
+        {nome:'Giorno 4 - Lower B', gruppi:['Gambe','Polpacci','Core']}
+      ],
+      fullbody: [
+        {nome:'Giorno 1 - Full Body', gruppi:['Petto','Dorso','Gambe','Spalle','Core']},
+        {nome:'Giorno 2 - Full Body', gruppi:['Dorso','Petto','Gambe','Bicipiti','Tricipiti','Core']},
+        {nome:'Giorno 3 - Full Body', gruppi:['Gambe','Petto','Dorso','Spalle','Core']}
+      ]
+    }[cfg.split]||[];
+    splitDescrizione = 'SPLIT PREDEFINITO:\n';
+    predef.slice(0, cfg.giorni).forEach(function(g,i){ splitDescrizione += '- '+g.nome+': '+g.gruppi.join(', ')+'\n'; });
+  }
+
+  let riferimentoPrecedente = '';
+  if(cfg.tipoCreazione === 'progressione' && cfg.modelloBase !== null && cfg.modelloBase !== ''){
+    var m = modelli[parseInt(cfg.modelloBase)];
+    if(m){
+      riferimentoPrecedente = '\nSCHEDA DI PARTENZA (modello):\n- Titolo: '+m.titolo+'\n- Livello: '+m.livello+'\n- Obiettivo: '+m.obiettivo+'\n- Giorni:\n';
+      m.giorni.forEach(function(g,i){
+        riferimentoPrecedente += '  '+g.nome+': '+(g.esercizi||[]).map(function(e){return e.nome;}).join(', ')+'\n';
+      });
+      riferimentoPrecedente += 'Note utente per la progressione: '+(cfg.noteProgressione||'Nessuna')+'\nIstruzioni: crea una nuova scheda basata su questa, applicando le variazioni richieste. NON ripetere identicamente tutti gli esercizi se l’utente ha chiesto variazioni.';
+    }
+  }
+
+  const titoloPrompt = cfg.titolo ? cfg.titolo.replace(/\\/g,'\\\\').replace(/"/g,'\\"') : 'Nome della scheda';
+
+  return `Sei un personal trainer esperto. Genera UNA scheda di allenamento in formato JSON valido, senza testo aggiuntivo fuori dal JSON.
+
+Dati cliente/obiettivo:
+`+(cfg.titolo?'- NOME DELLA SCHEDA DA USARE ESATTAMENTE: '+cfg.titolo+'\n':'')+`- Obiettivo: `+cfg.obj+`
+- Livello: `+cfg.liv+`
+- Sesso/destinatario: `+cfg.sesso+`
+- Giorni a settimana: `+cfg.giorni+`
+- Durata a seduta: `+cfg.tempo+` minuti
+- Durata mesociclo: `+cfg.settimane+` settimane
+- Attrezzature disponibili: `+attrezzature+`
+- Problematiche / infortuni da evitare: `+cfg.problematiche+`
+- Metodi di allenamento da usare: `+metodiDescrizione+`
+- Note aggiuntive: `+cfg.note+`
+
+Struttura split richiesta:
+`+splitDescrizione+`
+
+`+riferimentoPrecedente+`
+
+Struttura JSON richiesta (esattamente questo schema):
+{
+  "titolo": "`+titoloPrompt+`",
+  "split": "`+cfg.split+`",
+  "tipoCreazione": "`+cfg.tipoCreazione+`",
+  "metodi": [`+metodiSel.map(function(m){return '"'+m+'"';}).join(', ')+`],
+  "obiettivo": "`+cfg.obj+`",
+  "livello": "`+cfg.liv+`",
+  "sesso": "`+cfg.sesso+`",
+  "tempo": `+cfg.tempo+`,
+  "sedute": `+cfg.giorni+`,
+  "durataSettimane": `+cfg.settimane+`,
+  "noteGenerali": "Breve metodologia e raccomandazioni, inclusi accorgimenti per problematiche",
+  "giorni": [
+    {
+      "nome": "Giorno 1 - Push",
+      "focus": "Petto + Spalle + Tricipiti",
+      "durata": `+cfg.tempo+`,
+      "note": "Riscaldamento 5-10 min",
+      "esercizi": [
+        {
+          "nome": "Panca piana",
+          "gruppo": "Petto",
+          "att": "Bilanciere",
+          "serie": "4",
+          "reps": "8-10",
+          "carico": "70% 1RM",
+          "recupero": "90",
+          "tempo": "",
+          "note": "",
+          "gruppoSerie": "",
+          "metodo": ""
+        }
+      ]
+    }
+  ]
+}
+
+Regole importanti:
+1. Rispondi SOLO con JSON puro (eventualmente dentro blocchi \`\`\`json ... \`\`\`).
+2. Genera esattamente `+cfg.giorni+` giorni con i gruppi muscolari indicati nello split sopra.
+3. Per ogni giorno genera da 4 a 8 esercizi coerenti con obiettivo, livello, attrezzature, gruppi assegnati e metodi selezionati.
+4. NON proporre esercizi che coinvolgano le problematiche segnalate (es. se c'è "ginocchio" evitare squat/affondo se doloroso; se "lombare" evitare stacchi pesanti).
+5. Campi serie, reps, carico, recupero come stringhe (es. "4", "8-10", "70% 1RM", "90").
+6. Se è una progressione, varia esercizi, carichi o serie rispetto alla scheda di partenza.
+7. Usa italiano per nomi e note.
+8. Nessuna spiegazione fuori dal JSON.`;
+}
+
+function extractJSON(text){
+  let t = text.trim();
+  var fence = t.match(/```json\s*\n([\s\S]*?)\n```/i);
+  if(fence) t = fence[1].trim();
+  else {
+    var start = t.indexOf('{');
+    var end = t.lastIndexOf('}');
+    if(start>=0 && end>start) t = t.substring(start, end+1);
+  }
+  t = t.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'");
+  return JSON.parse(t);
+}
+
+/* ===== CHIAMATA AI (Pool gratuito no-login, nessuna API key) ===== */
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+async function callFreePool(prompt, opts){
+  const temperature = (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.7;
+  const maxTokens = (opts && opts.maxTokens) ? opts.maxTokens : 4000;
+  const expectJson = !opts || opts.expectJson !== false;
+  const errors = [];
+
+  for(let i=0; i<FREE_TEXT_POOL.length; i++){
+    const p = FREE_TEXT_POOL[i];
+    const status = document.getElementById('genStatus');
+    if(status){ status.textContent = '⏳ Pool gratuito: provo ' + p.id + ' (' + (i+1) + '/' + FREE_TEXT_POOL.length + ')...'; status.style.color = '#d97706'; }
+    try {
+      let text = '';
+      if(p.type === 'openai-chat'){
+        const res = await fetch(p.url, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({
+            model: p.model,
+            messages: [
+              { role:'system', content: expectJson ? 'Sei un personal trainer esperto. Rispondi SOLO con JSON valido quando richiesto. Nessun testo fuori dal JSON.' : 'Rispondi in modo breve e diretto.' },
+              { role:'user', content: prompt }
+            ],
+            temperature: temperature,
+            max_tokens: maxTokens
+          })
+        });
+        if(!res.ok){
+          const errTxt = await res.text().catch(function(){return '';});
+          throw new Error(res.status + ' ' + errTxt.slice(0,180));
+        }
+        const data = await res.json();
+        const c = (data||{}).choices && data.choices[0];
+        const msg = c && c.message;
+        if(typeof msg?.content === 'string') text = msg.content;
+        else if(Array.isArray(msg?.content)) text = msg.content.map(function(x){return x.text||x.content||'';}).join('');
+        else text = (c && c.text) || '';
+      } else if(p.type === 'pollinations-get'){
+        // Fallback GET semplice (nessuna key, niente preflight)
+        const url = p.url + encodeURIComponent(prompt) + '?model=' + encodeURIComponent(p.model || 'openai');
+        const res = await fetch(url, { method:'GET' });
+        if(!res.ok){
+          const errTxt = await res.text().catch(function(){return '';});
+          throw new Error(res.status + ' ' + errTxt.slice(0,180));
+        }
+        text = await res.text();
+      }
+
+      text = String(text||'').trim();
+      if(!text) throw new Error('risposta vuota');
+      // Validazione minima per generazione scheda
+      if(expectJson && (text.indexOf('{') === -1 || text.indexOf('giorni') === -1)) throw new Error('risposta non JSON valida');
+      return text;
+    } catch(err){
+      errors.push(p.id + ': ' + (err && err.message ? err.message : String(err)));
+      await sleep(400);
+      continue;
+    }
+  }
+
+  throw new Error('Nessun endpoint AI gratuito disponibile al momento.\n' + errors.slice(0,6).join('\n'));
+}
+
+async function callAI(prompt, cfgOverride, opts){
+  // Solo pool gratuito no-login (nessuna API key salvata nel progetto)
+  return await callFreePool(prompt, opts);
+}
+
+/* ===== GENERAZIONE ===== */
+document.getElementById('btnGenerate').addEventListener('click', async function(){
+  var tipo = document.querySelector('input[name="creazione"]:checked');
+  tipo = tipo ? tipo.value : 'nuova';
+  var split = document.getElementById('gSplit').value;
+  var giorni = parseInt(document.getElementById('gGiorni').value) || 1;
+  var min = SPLIT_MIN[split]||1;
+  if(giorni < min){
+    document.getElementById('gGiorni').value = min;
+    giorni = min;
+  }
+
+  var gruppiGiorni = [];
+  if(split === 'custom'){
+    for(var i=0;i<giorni;i++){
+      var checked = Array.from(document.querySelectorAll('.cgGruppo[data-day="'+i+'"]:checked')).map(function(cb){return cb.value;});
+      gruppiGiorni.push({nome:'Giorno '+(i+1), gruppi:checked});
+    }
+  }
+
+  var cfg = {
+    tipoCreazione: tipo,
+    split: split,
+    giorni: giorni,
+    tempo: parseInt(document.getElementById('gTempo').value) || 60,
+    settimane: parseInt(document.getElementById('gSettimane').value) || 4,
+    liv: document.getElementById('gLiv').value,
+    sesso: document.getElementById('gSesso').value,
+    obj: document.getElementById('gObj').value,
+    titolo: document.getElementById('gTitolo').value.trim(),
+    note: document.getElementById('gNote').value.trim(),
+    problematiche: document.getElementById('gProb').value.trim(),
+    modelloBase: document.getElementById('gModelloBase').value || null,
+    noteProgressione: document.getElementById('gProgNote').value.trim(),
+    gruppiGiorni: gruppiGiorni
+  };
+
+  var btn = document.getElementById('btnGenerate');
+  var status = document.getElementById('genStatus');
+  btn.disabled = true;
+  const apiCfg = getApiConfig();
+  status.textContent = '⏳ Generazione in corso (' + (PROVIDERS[apiCfg.provider]?.label||apiCfg.provider) + ' · ' + (apiCfg.model||'modello') + ')...';
+  status.style.color = '#d97706';
+
+  try {
+    const prompt = buildPrompt(cfg);
+    const text = await callAI(prompt, null, { temperature: 0.7, maxTokens: 4000 });
+    var workout = extractJSON(text);
+
+    var w = {
+      id:'gen_'+uid(),
+      titolo: cfg.titolo || workout.titolo || 'Scheda AI',
+      split: workout.split||cfg.split,
+      tipoCreazione: workout.tipoCreazione||cfg.tipoCreazione,
+      metodi: workout.metodi || [],
+      clienteId:'',
+      stato:'bozza',
+      formula:'classica',
+      sesso: workout.sesso||cfg.sesso,
+      livello: workout.livello||cfg.liv,
+      obiettivo: workout.obiettivo||cfg.obj,
+      tempo: workout.tempo||cfg.tempo,
+      sedute: workout.sedute||cfg.giorni,
+      durataSettimane: workout.durataSettimane||cfg.settimane,
+      dataInizio: addDays(today(),1),
+      dataFine: addDays(today(),7*(cfg.settimane||4)-1),
+      noteGenerali: workout.noteGenerali||'',
+      problematiche: cfg.problematiche,
+      giorni: (workout.giorni||[]).map(function(g,i){
+        return {
+          nome: g.nome||'Giorno '+(i+1),
+          focus: g.focus||'',
+          durata: g.durata||cfg.tempo,
+          note: g.note||'',
+          gruppi: g.gruppi|| (split==='custom'?(gruppiGiorni[i]||{gruppi:[]}).gruppi:[]),
+          esercizi: (g.esercizi||[]).map(function(e){
+            return {
+              nome:e.nome||'',
+              gruppo:e.gruppo||'',
+              att:e.att||'',
+              serie:String(e.serie||''),
+              reps:String(e.reps||''),
+              carico:String(e.carico||''),
+              recupero:String(e.recupero||''),
+              tempo:String(e.tempo||''),
+              note:String(e.note||''),
+              gruppoSerie:String(e.gruppoSerie||''),
+              metodo:String(e.metodo||'')
+            };
+          })
+        };
+      })
+    };
+
+    // salva modello
+    modelli.push(w);
+    localStorage.setItem('ptgen_modelli', JSON.stringify(modelli));
+    renderListaModelli();
+    renderModelliSelect();
+
+    renderResult(w);
+    status.textContent = '✅ Scheda generata con successo (modello salvato)';
+    status.style.color = '#166534';
+  } catch(err){
+    status.textContent = '❌ '+err.message;
+    status.style.color = '#991b1b';
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function renderResult(w){
+  var box = document.getElementById('panelResult');
+  if(!box) return;
+  box.classList.remove('hidden');
+  var html = '<div class="card"><h3>📋 '+esc(w.titolo)+'</h3>';
+  html += '<div class="row"><span class="tag">'+esc(w.split)+'</span> <span class="tag">'+esc(w.tipoCreazione)+'</span> <span class="tag">'+esc(w.livello)+'</span> <span class="tag">'+esc(w.obiettivo)+'</span> <span class="tag">'+w.sedute+' giorni/settimana</span> <span class="tag">'+w.tempo+' min/seduta</span> <span class="tag">'+w.durataSettimane+' settimane</span></div>';
+  if(w.metodi&&w.metodi.length){ html += '<div class="small muted">Metodi: '+w.metodi.join(', ')+'</div>'; }
+  if(w.problematiche){ html += '<div class="note warn"><b>⚠️ Problematiche da considerare:</b> '+esc(w.problematiche)+'</div>'; }
+  if(w.noteGenerali){ html += '<div class="note small"><b>Note generali:</b> '+esc(w.noteGenerali)+'</div>'; }
+
+  w.giorni.forEach(function(g,i){
+    html += '<div class="workout"><div class="day-head">📅 '+esc(g.nome)+' · '+esc(g.focus)+' <span style="font-weight:normal;font-size:12px">'+g.durata+' min</span></div><div class="day-body">';
+    if(g.note){ html += '<div class="small muted" style="margin-bottom:6px">'+esc(g.note)+'</div>'; }
+    html += '<div style="display:flex;flex-direction:column">';
+    (g.esercizi||[]).forEach(function(e){
+      html += '<div class="ex-row"><div class="ex-name">'+esc(e.nome)+' <span class="tag" style="font-size:10px">'+esc(e.gruppo)+'</span></div><div class="ex-meta">';
+      if(e.serie){ html += '<span class="tag">🔢 '+esc(e.serie)+'</span>'; }
+      if(e.reps){ html += '<span class="tag">↻ '+esc(e.reps)+'</span>'; }
+      if(e.carico){ html += '<span class="tag">🏋️ '+esc(e.carico)+'</span>'; }
+      if(e.recupero){ html += '<span class="tag">⏱ '+esc(e.recupero)+'"</span>'; }
+      if(e.att){ html += '<span class="tag">🛠 '+esc(e.att)+'</span>'; }
+      if(e.note){ html += '<span class="tag">📝 '+esc(e.note)+'</span>'; }
+      html += '</div></div>';
+    });
+    html += '</div></div></div>';
+  });
+  html += '<div style="margin-top:14px"><button class="btn primary" id="btnDownloadGen">💾 Scarica JSON per PT Manager</button> <button class="btn outline" id="btnPdfGen">📄 Esporta PDF</button> <button class="btn outline" id="btnXlsxGen">📊 Esporta Excel (.xlsx)</button> <button class="btn outline" id="btnCopyGen">📋 Copia JSON</button></div></div>';
+  box.innerHTML = html;
+
+  document.getElementById('btnDownloadGen').addEventListener('click', function(){
+    downloadJSON(w, 'Scheda_'+safeName(w.titolo)+'.json');
+  });
+  document.getElementById('btnPdfGen').addEventListener('click', function(){
+    downloadBlob(buildWorkoutPDF(w), 'Scheda_'+safeName(w.titolo)+'.pdf');
+  });
+  document.getElementById('btnXlsxGen').addEventListener('click', function(){
+    downloadBlob(buildWorkoutXLSX(w), 'Scheda_'+safeName(w.titolo)+'.xlsx');
+  });
+  document.getElementById('btnCopyGen').addEventListener('click', function(){
+    navigator.clipboard.writeText(JSON.stringify(w,null,2)).then(function(){
+      var b = document.getElementById('btnCopyGen');
+      b.textContent = '✅ Copiato';
+      setTimeout(function(){ b.textContent = '📋 Copia JSON'; }, 1200);
+    });
+  });
+}
+
+/* ===== ESPORTAZIONE PDF (PURE JS, OFFLINE) ===== */
+const PDF_CP={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+function pdfBytes(s){
+  const o=[];
+  for(const ch of String(s)){
+    const c=ch.codePointAt(0);
+    o.push(c<127?c:(PDF_CP[ch]!==undefined?PDF_CP[ch]:(c>=160&&c<=255?c:63)));
+  }
+  return o;
+}
+class PDFDoc{
+  constructor(){this.pages=[];this.p=null;this.y=0;this.W=595.28;this.H=841.89;this.m=35}
+  newPage(){this.p=[];this.pages.push(this.p);this.y=this.H-42}
+  ensure(h){if(this.y-h<this.m+24)this.newPage()}
+  raw(s){for(let i=0;i<s.length;i++)this.p.push(s[i])}
+  text(x,y,s,sz=9,bold=false,col=[0,0,0]){
+    const b=[];
+    for(const v of pdfBytes(s)){if(v===40||v===41||v===92)b.push(92,v);else b.push(v)}
+    this.raw(pdfBytes('BT /'+(bold?'F2':'F1')+' '+sz+' Tf '+col[0]+' '+col[1]+' '+col[2]+' rg 1 0 0 1 '+x.toFixed(1)+' '+y.toFixed(1)+' Tm ('));
+    for(let i=0;i<b.length;i++)this.p.push(b[i]);
+    this.raw(pdfBytes(') Tj ET\n'));
+  }
+  rect(x,y,w,h,col){this.raw(pdfBytes(col[0].toFixed(3)+' '+col[1].toFixed(3)+' '+col[2].toFixed(3)+' rg '+x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f\n'))}
+  wrap(s,maxW,sz,bold){
+    const words=String(s==null?'':s).split(/\s+/);
+    const cw=sz*(bold?.56:.5),out=[];let cur='';
+    for(const w of words){const t=cur?cur+' '+w:w;if(t.length*cw>maxW&&cur){out.push(cur);cur=w}else cur=t}
+    if(cur)out.push(cur);
+    return out.length?out:[''];
+  }
+  para(x,s,maxW,sz=8.5,bold=false,col=[0,0,0],gap=11){
+    for(const ln of this.wrap(s,maxW,sz,bold)){this.ensure(gap);this.text(x,this.y,ln,sz,bold,col);this.y-=gap}
+  }
+  build(){
+    let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
+    const objs=[null];
+    objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+    objs.push(null);
+    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=[];
+    this.pages.forEach(pg=>{
+      let content='';
+      for(let i=0;i<pg.length;i++)content+=String.fromCharCode(pg[i]);
+      const cid=objs.length;objs.push('<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
+      const pid=objs.length;objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+this.W+' '+this.H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>');
+      kids.push(pid+' 0 R');
+    });
+    objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+    const off=[0];
+    for(let i=1;i<objs.length;i++){off[i]=s.length;s+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+    const xref=s.length;
+    s+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+    for(let i=1;i<objs.length;i++)s+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+    s+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    const bytes=new Uint8Array(s.length);
+    for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+    return new Blob([bytes],{type:'application/pdf'});
+  }
+}
+function buildWorkoutPDF(w){
+  const d=new PDFDoc();d.newPage();
+  d.rect(0,d.H-66,d.W,66,[.043,.247,.235]);
+  d.text(d.m,d.H-30,'SCHEDA DI ALLENAMENTO',16,true,[1,1,1]);
+  d.text(d.m,d.H-48,w.titolo||'Scheda AI',9,false,[.78,.94,.92]);
+  d.y=d.H-84;
+  d.rect(d.m,d.y-2,d.W-2*d.m,50,[.95,.98,.97]);
+  d.text(d.m+8,d.y+22,'Livello: '+(w.livello||'—')+'   ·   Obiettivo: '+(w.obiettivo||'—')+'   ·   Sesso: '+(w.sesso||'—'),8.5,true,[.1,.35,.34]);
+  d.text(d.m+8,d.y+8,'Giorni/sett: '+(w.sedute||'—')+'   ·   '+(w.tempo||'—')+' min/seduta   ·   '+(w.durataSettimane||'—')+' settimane   ·   Periodo: '+(w.dataInizio||'—')+' → '+(w.dataFine||'—'),8.5,false,[.1,.35,.34]);
+  d.y-=64;
+  if(w.metodi&&w.metodi.length){d.para(d.m+4,'Metodi: '+w.metodi.join(', '),d.W-2*d.m,8.5,false,[.2,.3,.35],11);d.y-=4}
+  if(w.problematiche){d.para(d.m+4,'Problematiche: '+w.problematiche,d.W-2*d.m,8.5,true,[.65,.25,.15],11);d.y-=4}
+  if(w.noteGenerali){d.para(d.m+4,'Note generali: '+w.noteGenerali,d.W-2*d.m,8.5,false,[.2,.3,.35],11);d.y-=6}
+  const cols=[150,36,60,70,44,100,65],xs=[d.m];
+  for(let i=0;i<cols.length-1;i++)xs.push(xs[i]+cols[i]);
+  const heads=['Esercizio / Gruppo','Serie','Reps','Carico','Recup.','Note / Metodo','Attrezzo'];
+  (w.giorni||[]).forEach((g,gi)=>{
+    d.ensure(70);
+    d.rect(d.m,d.y-4,d.W-2*d.m,24,[.06,.46,.43]);
+    d.text(d.m+8,d.y+2,'GIORNO '+(gi+1)+' · '+(g.nome||''),10.5,true,[1,1,1]);
+    if(g.focus)d.text(d.W-d.m-160,d.y+2,g.focus,8,false,[.85,.97,.95]);
+    d.y-=42;
+    if(g.note){d.para(d.m+4,g.note,d.W-2*d.m-8,8.5,false,[.3,.4,.45],11);d.y-=8}
+    d.rect(d.m,d.y-3,d.W-2*d.m,16,[.93,.95,.96]);
+    heads.forEach((h,i)=>d.text(xs[i]+4,d.y+2,h,8,true,[.2,.3,.35]));
+    d.y-=32;
+    (g.esercizi||[]).forEach((e,ei)=>{
+      if(ei%2===1)d.rect(d.m,d.y-4,d.W-2*d.m,16,[.98,.99,.99]);
+      const cells=[(e.gruppo?e.gruppo+' · ':'')+(e.gruppoSerie?e.gruppoSerie+' ':'')+(e.nome||''),e.serie||'',e.reps||'',e.carico||'',e.recupero||'',[e.metodo,e.note].filter(Boolean).join(' · '),e.att||''];
+      const wrapped=cells.map((c,i)=>d.wrap(c,cols[i]-8,8,false));
+      const h=Math.max(...wrapped.map(a=>a.length))*13+10;
+      d.ensure(h+8);
+      wrapped.forEach((lines,ci)=>{lines.forEach((ln,li)=>d.text(xs[ci]+4,d.y-li*13,ln,8,ci===0&&li===0,[.1,.15,.2]))});
+      d.y-=h;
+    });
+    d.y-=16;
+  });
+  return d.build();
+}
+
+/* ===== ESPORTAZIONE EXCEL .XLSX (PURE JS, OFFLINE) ===== */
+function utf8Bytes(s){
+  if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(String(s));
+  const b=unescape(encodeURIComponent(String(s))),o=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);
+  return o;
+}
+function crc32(bytes){
+  let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++){
+    c^=bytes[i];
+    for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1));
+  }
+  return (c^0xFFFFFFFF)>>>0;
+}
+function zipStore(parts){
+  const locals=[],centrals=[];let off=0;
+  parts.forEach(f=>{
+    const name=utf8Bytes(f.name),data=f.data,crc=crc32(data);
+    const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);
+    lh.set(name,30);
+    locals.push(lh,data);
+    const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+    cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,off,true);
+    ch.set(name,46);
+    centrals.push(ch);
+    off+=lh.length+data.length;
+  });
+  const cdSize=centrals.reduce((a,b)=>a+b.length,0);
+  const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+  ev.setUint16(8,parts.length,true);ev.setUint16(10,parts.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);ev.setUint16(20,0,true);
+  return new Blob([].concat(locals,centrals,[eocd]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xmlEsc(s){
+  return String(s==null?'':s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+}
+function colName(n){
+  let s='';
+  while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}
+  return s;
+}
+const XLSX_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+'<fonts count="3"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF0F766E"/><name val="Calibri"/></font></fonts>'+
+'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+'<fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill>'+
+'<fill><patternFill patternType="solid"><fgColor rgb="FFE4F6F2"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+'<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/>'+
+'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+'<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/></cellXfs>'+
+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function sheetXml(rows,widths){
+  let cols='';
+  if(widths&&widths.length){
+    cols='<cols>'+widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols>';
+  }
+  let body='';
+  rows.forEach(function(r,ri){
+    let cells='';
+    r.forEach(function(v,ci){
+      if(v===''||v===null||v===undefined)return;
+      const st=(r.st&&r.st[ci])||0;
+      cells+='<c r="'+colName(ci+1)+(ri+1)+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';
+    });
+    body+='<row r="'+(ri+1)+'">'+cells+'</row>';
+  });
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+body+'</sheetData></worksheet>';
+}
+function buildWorkoutXLSX(w){
+  const HEAD=['Giorno','Gruppo','Esercizio','Attrezzatura','Serie','Reps','Carico','Recupero','Tempo','Gruppo serie','Metodo','Note'];
+  const WIDTHS=[20,14,30,20,10,14,16,12,14,12,18,40];
+  const info=[];
+  info.push([w.titolo||'Scheda di allenamento']);info[0].st=[1];
+  info.push(['Split',w.split||'','Livello',w.livello||'','Obiettivo',w.obiettivo||'']);
+  info.push(['Sesso',w.sesso||'','Giorni/sett',w.sedute||'','Min/seduta',w.tempo||'']);
+  info.push(['Settimane',w.durataSettimane||'','Periodo',(w.dataInizio||'')+' → '+(w.dataFine||''),'Metodi',(w.metodi||[]).join(', ')]);
+  if(w.problematiche)info.push(['Problematiche',w.problematiche]);
+  if(w.noteGenerali)info.push(['Note generali',w.noteGenerali]);
+  info.push([]);
+  const hr=HEAD.slice();hr.st=HEAD.map(function(){return 2});
+  info.push(hr);
+  const all=[];
+  (w.giorni||[]).forEach(function(g){
+    (g.esercizi||[]).forEach(function(e){
+      all.push([g.nome||'',e.gruppo||'',e.nome||'',e.att||'',e.serie||'',e.reps||'',e.carico||'',e.recupero||'',e.tempo||'',e.gruppoSerie||'',e.metodo||'',e.note||'']);
+    });
+  });
+  all.forEach(function(r,i){if(i%2===1)r.st=r.map(function(){return 3})});
+  const sheets=[{name:'Riepilogo',rows:info.concat(all),widths:WIDTHS}];
+  const used={'riepilogo':true};
+  (w.giorni||[]).forEach(function(g,gi){
+    let base=String(g.nome||('Giorno '+(gi+1))).replace(/[\\\/\*\?\[\]:]/g,'-').trim().slice(0,31)||('Giorno '+(gi+1));
+    let name=base,k=2;
+    while(used[name.toLowerCase()]){name=(base.slice(0,28)+'_'+(k++)+'').slice(0,31)}
+    used[name.toLowerCase()]=true;
+    const rows=[[g.nome||('Giorno '+(gi+1))]];rows[0].st=[1];
+    if(g.focus)rows.push(['Focus',g.focus]);
+    if(g.durata)rows.push(['Durata',g.durata+' min']);
+    if(g.note)rows.push(['Note',g.note]);
+    rows.push([]);
+    const h=HEAD.slice(1);h.st=h.map(function(){return 2});
+    rows.push(h);
+    (g.esercizi||[]).forEach(function(e,ei){
+      const r=[e.gruppo||'',e.nome||'',e.att||'',e.serie||'',e.reps||'',e.carico||'',e.recupero||'',e.tempo||'',e.gruppoSerie||'',e.metodo||'',e.note||''];
+      if(ei%2===1)r.st=r.map(function(){return 3});
+      rows.push(r);
+    });
+    sheets.push({name:name,rows:rows,widths:WIDTHS.slice(1)});
+  });
+  const parts=[];
+  parts.push({name:'[Content_Types].xml',data:utf8Bytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    sheets.map(function(_,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+
+    '</Types>')});
+  parts.push({name:'_rels/.rels',data:utf8Bytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')});
+  parts.push({name:'xl/workbook.xml',data:utf8Bytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<sheets>'+sheets.map(function(s,i){return '<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>')});
+  parts.push({name:'xl/_rels/workbook.xml.rels',data:utf8Bytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+
+    '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')});
+  parts.push({name:'xl/styles.xml',data:utf8Bytes(XLSX_STYLES)});
+  sheets.forEach(function(s,i){parts.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:utf8Bytes(sheetXml(s.rows,s.widths))})});
+  return zipStore(parts);
+}
+
+/* Inizializzazione */
+toggleCreazione();
+aggiornaInfoSplit();
+</script>
+</body>
+</html>
+
+

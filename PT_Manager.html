@@ -646,6 +646,7 @@ function render(){
   renderNav();
   const m=document.getElementById('main');
   if(state.previewId)m.innerHTML=viewWorkoutPreview();
+  else if(state.editor)m.innerHTML=viewEditor();
   else if(state.view==='dashboard')m.innerHTML=viewDashboard();
   else if(state.view==='clients')m.innerHTML=state.clientId?viewClientDetail():viewClients();
   else if(state.view==='workouts')m.innerHTML=(state.workoutId||state.editor)?viewEditor():viewWorkouts();
@@ -786,7 +787,7 @@ function viewClientDetail(){
       <button class="btn outline" data-act="edit-client" data-id="${c.id}">✏️ Modifica</button>
       <button class="btn danger" data-act="del-client" data-id="${c.id}">🗑️ Elimina</button>
       <button class="btn outline" data-act="assign-structure" data-id="${c.id}">🏋️ ${c.strutturaNome?'Cambia struttura':'Assegna struttura'}</button>
-      ${c.telefono?`<button class="btn green" data-act="wa-client" data-id="${c.id}">💬 WhatsApp</button>`:''}</div></div>
+      ${c.telefono?`<button class="btn green" data-act="wa-client" data-id="${c.id}">&#128172; WhatsApp</button>`:''}<button class="btn outline" data-act="client-portal" data-id="${c.id}">&#128100; Area cliente</button></div></div>
   <div class="grid g2">
     <div class="card"><h3>🪪 Anagrafica</h3>
       <div class="grid g2 small">
@@ -833,7 +834,7 @@ function viewClientDetail(){
   </div>
   <div class="card"><h3>📜 Storico schede del cliente <span class="tag teal">${schede.length}</span>
     <span class="spacer"></span><button class="btn sm primary" data-act="new-workout-manual" data-id="${c.id}">✏️ Nuova scheda (manuale)</button></h3>
-    <div class="small muted" style="margin-bottom:10px">In ordine cronologico inverso: tutte le schede create e assegnate, con le progressioni collegate.</div>
+    <div class="small muted" style="margin-bottom:10px">In ordine cronologico inverso: tutte le schede del cliente (bozze, assegnate e completate), con le progressioni collegate. Lo storico è conservato sempre; puoi eliminare una scheda solo da qui.</div>
     <div class="list">${schede.length?schede.map(workoutHistoryRow).join(''):'<div class="empty">Nessuna scheda nello storico. Usa il generatore o assegna un modello.</div>'}</div></div>`;
 }
 /* ---------- STRUTTURE / PALESTRE ---------- */
@@ -1922,11 +1923,12 @@ function workoutRow(w){
     <div class="right no-print">
       <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}" title="PDF">📄</button>
       ${c&&c.telefono?`<button class="btn sm green" data-act="wa-workout" data-id="${w.id}" title="WhatsApp">💬</button>`:''}
-      <button class="btn sm outline" data-act="edit-workout" data-id="${w.id}">✏️</button>
+      
     </div></div>`;
 }
 function workoutHistoryRow(w){
   const base=w.progressioneDaId?DB.workouts.find(x=>x.id===w.progressioneDaId):null;
+  const c=w.clienteId?DB.clients.find(x=>x.id===w.clienteId):null;
   const tagStato=w.stato==='assegnata'?'<span class="tag ok">Assegnata</span>':w.stato==='completata'?'<span class="tag">Completata</span>':'<span class="tag blue">Bozza</span>';
   const date=w.dataCreazione?fmtDate(w.dataCreazione.slice(0,10)):'';
   return `<div class="item" style="cursor:default;flex-wrap:wrap">
@@ -1941,7 +1943,8 @@ function workoutHistoryRow(w){
       <button class="btn sm outline" data-act="pdf-workout" data-id="${w.id}">📄 PDF</button>
       <button class="btn sm green" data-act="wa-workout" data-id="${w.id}">💬 Invia</button>
       <button class="btn sm outline" data-act="edit-workout" data-id="${w.id}">✏️</button>
-      <button class="btn sm danger" data-act="delete-workout" data-id="${w.id}">🗑️ Elimina</button>
+      <button class="btn sm danger" data-act="delete-workout" data-id="${w.id}">&#128465; Elimina</button>
+      ${c?`<button class="btn sm outline" data-act="client-portal" data-id="${c.id}" title="Esporta l'area di sola consultazione per ${esc(c.cognome+' '+c.nome)}">&#128100; Area cliente</button>`:''}
     </div></div>`;
 }
 function viewWorkouts(){
@@ -1950,15 +1953,14 @@ function viewWorkouts(){
     const c=DB.clients.find(x=>x.id===w.clienteId);
     return !q||[w.titolo,w.obiettivo,c&&c.cognome,c&&c.nome].some(x=>String(x||'').toLowerCase().includes(q));
   }).sort((a,b)=>(b.dataCreazione||'').localeCompare(a.dataCreazione||''));
-  return `<div class="topbar"><div><h2>Schede</h2><div class="sub">Crea, modifica, salva come modello, esporta PDF e invia su WhatsApp</div></div>
-    <div class="row"><button class="btn primary" data-act="new-workout-empty">✏️ Nuova scheda vuota</button><button class="btn outline" data-act="import-workout">📥 Importa scheda</button><button class="btn outline" data-act="assign-template">🗂️ Da modello</button><a class="btn outline" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">🤖 Genera con AI</a><a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Da CSV/TXT</a></div></div>
+  return `<div class="topbar"><div><h2>Schede</h2><div class="sub">Archivio di sola consultazione: apri una scheda per leggerla, scaricarla in PDF o condividerla. Per creare o importare schede usa &#128193; Modelli; per modificare o eliminare una scheda apri il profilo del cliente.</div></div></div>
   <div class="search"><input class="i" id="wSearch" data-act="search-workouts" placeholder="🔍 Cerca scheda o cliente..." value="${esc(state.search)}"></div>
-  <div class="card"><div class="list">${list.length?list.map(workoutRow).join(''):'<div class="empty"><span class="em">📋</span>Nessuna scheda: usa «Nuova scheda vuota» per crearne una manualmente.</div>'}</div></div>`;
+  <div class="card"><div class="list">${list.length?list.map(workoutRow).join(''):'<div class="empty"><span class="em">📋</span>Nessuna scheda in archivio. Per crearne una, vai su &#128193; Modelli.<br>Questa pagina è di sola consultazione.</div>'}</div></div>`;
 }
 
 /* ============================ EDITOR SCHEDA ============================ */
 function viewEditor(){
-  const w=state.editor;if(!w){state.workoutId=null;return viewWorkouts()}
+  const w=state.editor;if(!w){state.workoutId=null;return state.view==='workouts'?viewWorkouts():viewTemplates()}
   const clients=DB.clients.slice().sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
   const tm=!!state.templateMode;
   return `<div class="topbar"><div><h2>${tm?'🗂️':'✏️'} ${esc(w.titolo||(tm?'Nuovo modello':'Nuova scheda'))}</h2>
@@ -1995,7 +1997,6 @@ function viewEditor(){
     <label class="f">Note generali / metodologia<textarea data-ed="noteGenerali">${esc(w.noteGenerali||'')}</textarea></label>
     <div class="row">
       ${!tm?'<button class="btn sm outline" data-act="editor-progression">📈 Crea progressione da questa</button>':''}
-      ${!tm?`<button class="btn sm danger" data-act="delete-workout" data-id="${w.id||''}">🗑️ Elimina scheda</button>`:''}
     </div>
   </div>
   ${(w.giorni||[]).map((g,gi)=>dayEditor(g,gi,w.giorni.length)).join('')}
@@ -2160,8 +2161,14 @@ function templateListHtml(){
     (list.length?`<div class="list">${list.map(templateRow).join('')}</div>`:'<div class="empty"><span class="em">🗂️</span>Nessun modello corrisponde ai filtri selezionati.</div>');
 }
 function viewTemplates(){
-  return `<div class="topbar"><div><h2>Modelli di schede</h2><div class="sub">Crea schemi riutilizzabili anche senza clienti in archivio, poi assegniali in un clic</div></div>
-  </div>
+  return `<div class="topbar"><div><h2>Modelli di schede</h2><div class="sub">Crea schemi riutilizzabili, nuove schede e importa schede anche senza clienti in archivio; poi assegniale in un clic</div></div>
+    <div class="row">
+      <button class="btn primary" data-act="new-workout-empty">&#10035; Nuova scheda vuota</button>
+      <button class="btn outline" data-act="import-workout">&#11014; Importa scheda</button>
+      <button class="btn outline" data-act="assign-template">&#128203; Da modello</button>
+      <a class="btn outline" href="PT-GENERATOR.html" style="text-decoration:none">&#129302; Genera con AI</a>
+      <a class="btn outline" href="import_schede.html" style="text-decoration:none">&#128196; Da CSV/TXT</a>
+    </div></div>
   <div class="note">🗂️ I modelli sono indipendenti dall'anagrafica: puoi crearli, modificarli e salvarli <b>prima</b> di inserire i clienti. Classificali per tipo (classica, circuito, full body...), numero di giorni e sesso (uomo/donna/unisex) e usa i filtri qui sotto per trovarli subito.</div>
   <div class="search">
     <input class="i" id="tplSearch" data-act="search-templates" placeholder="🔍 Cerca per nome, descrizione, obiettivo..." value="${esc(state.tplSearch)}">
@@ -2268,11 +2275,11 @@ function viewStrumenti(){
   return `<div class="topbar"><div><h2>Strumenti</h2><div class="sub">Apri il generatore AI e il convertitore CSV/TXT, poi importa il JSON in PT Manager</div></div></div>
   <div class="card"><h3>🛠️ Strumenti esterni</h3>
     <div class="row">
-      <a class="btn primary" href="PT-GENERATOR.html" target="_blank" rel="noopener" style="text-decoration:none">🤖 Apri PT-GENERATOR (scheda AI)</a>
-      <a class="btn outline" href="import_schede.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Apri Importa Schede (CSV/TXT → JSON)</a>
-      <button class="btn outline" data-act="nav" data-id="workouts">📥 Vai a Importa scheda</button>
+      <a class="btn primary" href="PT-GENERATOR.html" style="text-decoration:none">🤖 Apri PT-GENERATOR (scheda AI)</a>
+      <a class="btn outline" href="import_schede.html" style="text-decoration:none">📄 Apri Importa Schede (CSV/TXT → JSON)</a>
+      <button class="btn outline" data-act="nav" data-id="templates">📥 Vai a Importa scheda</button>
     </div>
-    <div class="note">Tieni <b>PT-GENERATOR.html</b> e <b>import_schede.html</b> nella <b>stessa cartella di PT_Manager.html</b> (pendrive, PC o telefono): i pulsanti li aprono in una nuova scheda con la password <b>Crow.1976</b>. Dopo aver scaricato il JSON, torna in <b>Schede</b> e usa <b>📥 Importa scheda</b> per aggiungerlo all'archivio (o <b>🗂️ Salva come modello</b>). I gruppi muscolari degli esercizi vengono riconosciuti e allineati automaticamente all'archivio esercizi.</div>
+    <div class="note">Tieni <b>PT-GENERATOR.html</b> e <b>import_schede.html</b> nella <b>stessa cartella di PT_Manager.html</b> (pendrive, PC o telefono): i pulsanti li aprono in una nuova scheda con la password <b>Crow.1976</b>. Dopo aver scaricato il JSON, torna in <b>Modelli</b> e usa <b>📥 Importa scheda</b> per aggiungerlo all'archivio (o <b>🗂️ Salva come modello</b>). I gruppi muscolari degli esercizi vengono riconosciuti e allineati automaticamente all'archivio esercizi.</div>
     <div class="small muted">Su alcuni browser di telefono i link tra file locali possono essere bloccati: in quel caso apri i due HTML direttamente dalla cartella. Se vedi una versione vecchia, ricarica con Ctrl+F5.</div>
   </div>`;
 }
@@ -2451,6 +2458,84 @@ function saveWorkoutPDF(w,open=false){
   else download(blob,name);
   return blob;
 }
+/* ============================ AREA CLIENTE (FILE AUTONOMO, SOLA LETTURA) ============================
+   Genera un HTML autonomo con SOLO le schede assegnate a un cliente:
+   nessun archivio, nessun dato di altri clienti, nessun pulsante di modifica. */
+function clientPortalWorkouts(c){
+  return (DB.workouts||[]).filter(w=>w.clienteId===c.id&&w.stato==='assegnata')
+    .sort((a,b)=>(b.dataInizio||'').localeCompare(a.dataInizio||''));
+}
+function buildClientPortalHtml(c){
+  const s=DB.settings||{},list=clientPortalWorkouts(c);
+  const safe=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const br=v=>safe(v).replace(/\r?\n/g,'<br>');
+  const hdr=s.trainer||s.studio||'Allenamento personalizzato';
+  const sub=[s.studio,s.trainer,s.phone].filter(Boolean).join(' · ');
+  const cards=list.length?list.map((w,wi)=>`
+    <section class="card">
+      <div class="chead"><div><div class="kicker">${wi===0?'SCHEDA ATTUALE':'SCHEDA'}</div><h2>${safe(w.titolo||'Scheda di allenamento')}</h2></div>
+        <div class="period">${safe(fmtDate(w.dataInizio)||'-')} &rarr; ${safe(fmtDate(w.dataFine)||'-')} &middot; ${safe(workoutDurata(w).testo)}</div></div>
+      <div class="meta">${(w.giorni||[]).length} giorni${w.tempo?' &middot; '+safe(w.tempo)+' min a seduta':''} &middot; ${safe(workoutTipo(w))}</div>
+      ${(w.giorni||[]).map((g,gi)=>`<div class="day"><h3>Giorno ${gi+1} &middot; ${safe(g.nome||'')}${g.focus?` <span class="tag">${safe(g.focus)}</span>`:''}${g.durata?` <span class="tag">${safe(g.durata)} min</span>`:''}</h3>
+        ${g.note?`<p class="note">${br(g.note)}</p>`:''}
+        <table><thead><tr><th>Esercizio</th><th>Serie</th><th>Reps / Tempo</th><th>Carico</th><th>Recupero</th><th>Note</th></tr></thead><tbody>
+        ${(g.esercizi||[]).map(e=>`<tr>
+          <td data-l="Esercizio"><b>${safe(e.gruppoSerie?e.gruppoSerie+' '+e.nome:e.nome)}</b>${e.gruppo?`<small>${safe(e.gruppo)}</small>`:''}</td>
+          <td data-l="Serie">${safe(e.serie||'')}</td><td data-l="Reps / Tempo">${safe(e.reps||'')}</td>
+          <td data-l="Carico">${safe(e.carico||'')}</td><td data-l="Recupero">${safe(e.recupero||'')}</td>
+          <td data-l="Note">${safe([e.metodo,e.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}
+        </tbody></table></div>`).join('')}
+      ${w.noteGenerali?`<div class="note"><b>Note generali</b><br>${br(w.noteGenerali)}</div>`:''}
+    </section>`).join('')
+    :'<section class="card empty">Nessuna scheda assegnata al momento. Contatta il tuo trainer per aggiornamenti.</section>';
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le mie schede &middot; ${safe(c.cognome+' '+c.nome)}</title>
+<style>
+:root{--bg:#eef4f6;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#0f766e;--brand2:#0d9488;--brandSoft:#e4f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 48px}
+.hero{background:linear-gradient(135deg,#063b38,#0f766e);color:#e6f6f3;border-radius:16px;padding:22px;margin-bottom:16px}
+.hero .brand{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:.85}
+.hero h1{margin:6px 0 2px;font-size:23px;letter-spacing:-.4px}.hero .sub{font-size:13px;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+.chead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.kicker{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--brand);text-transform:uppercase}
+h2{margin:2px 0 0;font-size:19px}h3{margin:0 0 10px;font-size:15px;color:var(--brand)}
+.period,.meta{color:var(--muted);font-size:13px}.meta{margin:6px 0 14px}
+.day{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.tag{display:inline-block;background:var(--brandSoft);color:var(--brand);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
+.note{background:#f4f9fa;border-left:3px solid var(--brand2);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f5f9fa}td small{display:block;color:var(--muted);font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:28px}footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 4px}
+@media(max-width:640px){table,thead,tbody,th,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:3px 0}td::before{content:attr(data-l);font-size:10px;text-transform:uppercase;color:var(--muted);display:block;font-weight:700}}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="brand">${safe(hdr)}</div><h1>Le mie schede di allenamento</h1>
+<div class="sub">${safe(c.cognome)} ${safe(c.nome)}${sub?' &middot; '+safe(sub):''} &middot; aggiornato il ${safe(fmtDate(today()))}</div></div>
+${cards}
+${s.notePdf?`<footer>${br(s.notePdf)}</footer>`:''}
+</div></body></html>`;
+}
+function clientPortalName(c){
+  const safe=v=>String(v||'').replace(/[^\w\u00C0-\u024F\s-]/g,'').trim().replace(/\s+/g,'_');
+  return `Schede_${(safe(c.cognome)||'Cliente')}_${safe(c.nome)}.html`.slice(0,110);
+}
+function clientPortalFile(c){return new File([buildClientPortalHtml(c)],clientPortalName(c),{type:'text/html;charset=utf-8'})}
+function clientPortalModal(cid){
+  const c=DB.clients.find(x=>x.id===cid);if(!c)return;
+  const list=clientPortalWorkouts(c);
+  let canFile=false;
+  try{canFile=!!(navigator.canShare&&navigator.canShare({files:[clientPortalFile(c)]}))}catch(e){canFile=false}
+  modal('Area cliente (sola consultazione) · '+c.cognome+' '+c.nome,`
+    <div class="note">Verrà creato un <b>file HTML autonomo</b> con <b>solo le schede assegnate</b> di questo cliente (${list.length}): ${list.length?esc(list.map(w=>w.titolo).join(', ')):'nessuna'}.<br>
+      Non contiene altri clienti, anagrafica, valutazioni, note interne né pulsanti di modifica: il cliente potrà solo leggerlo sul telefono o sul PC, anche offline.</div>
+    <div class="row" style="margin-top:12px">
+      ${canFile?'<button class="btn green" data-act="portal-share" data-id="'+c.id+'">&#128228; Condividi su WhatsApp</button>':''}
+      <button class="btn primary" data-act="portal-download" data-id="'+c.id+'">&#128196; Scarica file HTML</button>
+      <button class="btn outline" data-act="close-modal">Annulla</button>
+    </div>
+    <div class="small muted" style="margin-top:10px">Il file non si aggiorna da solo: quando assegni o modifichi una scheda, usa di nuovo <b>Area cliente</b> e reinvia il file aggiornato. Le schede in stato <b>Bozza</b> non vengono incluse.</div>`);
+}
 /* ============================ CONSULTA SCHEDA (MOBILE-FRIENDLY) + WHATSAPP ============================ */
 function viewWorkoutPreview(){
   const w=DB.workouts.find(x=>x.id===state.previewId);
@@ -2463,7 +2548,7 @@ function viewWorkoutPreview(){
     <div class="row"><button class="btn outline" data-act="${back()}">← Indietro</button>
       <button class="btn outline" data-act="pdf-workout" data-id="${w.id}">📄 PDF</button>
       <button class="btn green" data-act="wa-workout" data-id="${w.id}">💬 Invia al cliente</button>
-      <button class="btn primary" data-act="edit-workout" data-id="${w.id}">✏️ Modifica</button></div></div>
+      </div></div>
   <div class="card"><div class="grid g2 small">
     <div><b>Inizio scheda:</b> ${fmtDate(w.dataInizio)||'—'}</div>
     <div><b>Durata:</b> ${esc(dur.testo)}</div>
@@ -2719,7 +2804,7 @@ document.addEventListener('click',async e=>{
       }else{
         list.forEach(x=>DB.workouts.push({...x,id:uid(),clienteId:cid,dataCreazione:now(),stato:x.stato||'bozza'}));
       }
-      window.__pendingWorkouts=null;saveDB();closeModal();go(act==='confirm-import-template'?'templates':'workouts');
+      window.__pendingWorkouts=null;saveDB();closeModal();go('templates');
       toast(act==='confirm-import-template'?'Modello importato':'Scheda importata','ok');break;
     }
     case 'export-csv': exportClientsCSV();break;
@@ -2772,7 +2857,7 @@ document.addEventListener('click',async e=>{
         livello:'Intermedio',obiettivo:'ipertrofia',tempo:60,sedute:3,durataSettimane:4,
         dataInizio:addDays(today(),1),dataFine:addDays(today(),27),noteGenerali:'',avvisi:[],
         giorni:[{nome:'Giorno 1',focus:'',durata:60,note:'',esercizi:[]}]};
-      state.templateMode=false;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor});
+      state.templateMode=false;state.workoutId=null;state.previewId=null;state.returnView='templates';state.returnClientId='';go('templates',{editor:state.editor});
       toast('Scheda vuota creata: seleziona il cliente, aggiungi giorni ed esercizi','ok');break;
     }
 
@@ -2784,7 +2869,7 @@ document.addEventListener('click',async e=>{
         livello:'Intermedio',obiettivo:'ipertrofia',tempo:60,sedute:3,durataSettimane:4,
         dataInizio:addDays(today(),1),dataFine:addDays(today(),27),noteGenerali:'',avvisi:[],
         giorni:[{nome:'Giorno 1',focus:'',durata:60,note:'',esercizi:[]}]};
-      state.templateMode=false;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor});
+      state.templateMode=false;state.workoutId=null;state.previewId=null;state.returnView='clients';state.returnClientId=c.id;go('clients',{clientId:c.id,editor:state.editor});
       toast('Scheda vuota creata: aggiungi giorni ed esercizi manualmente','ok');break;
     }
 
@@ -2799,7 +2884,7 @@ document.addEventListener('click',async e=>{
     case 'edit-workout':{
       const w=DB.workouts.find(x=>x.id===id);if(!w)return;
       rememberWorkoutOrigin(w);
-      state.editor=JSON.parse(JSON.stringify(w));state.workoutId=id;state.previewId=null;state.templateMode=false;state.templateId=null;go('workouts',{editor:state.editor,workoutId:id});break;
+      state.editor=JSON.parse(JSON.stringify(w));state.workoutId=id;state.previewId=null;state.templateMode=false;state.templateId=null;state.returnView='templates';state.returnClientId='';go('templates',{editor:state.editor,workoutId:id});break;
     }
     case 'save-editor':{
       const w=state.editor;if(!w)return;
@@ -2846,14 +2931,16 @@ document.addEventListener('click',async e=>{
     case 'cancel-editor':{
       const rc=state.returnView==='clients'?state.returnClientId:'';
       state.editor=null;state.workoutId=null;state.templateMode=false;state.templateId=null;
-      if(rc)go('clients',{clientId:rc});else go('workouts');break;
+      if(rc)go('clients',{clientId:rc});else go('templates');break;
     }
     case 'delete-workout':{
       if(confirmDel('Eliminare definitivamente questa scheda?')){
-        DB.workouts=DB.workouts.filter(x=>x.id!==(id||(state.editor&&state.editor.id)));
-        const rc=state.returnView==='clients'?state.returnClientId:'';
-        state.editor=null;state.workoutId=null;saveDB();
-        if(rc)go('clients',{clientId:rc});else go('workouts');
+        const wid=id||(state.editor&&state.editor.id);
+        const target=DB.workouts.find(x=>x.id===wid);
+        const cid=(target&&target.clienteId)||(state.returnView==='clients'?state.returnClientId:'');
+        DB.workouts=DB.workouts.filter(x=>x.id!==wid);
+        state.editor=null;state.workoutId=null;state.previewId=null;saveDB();
+        if(cid)go('clients',{clientId:cid});else go('templates');
         toast('Scheda eliminata')}break;
     }
     case 'add-day':{
@@ -2928,13 +3015,13 @@ document.addEventListener('click',async e=>{
       w.dataCreazione=now();touch(w);DB.workouts.push(w);saveDB();closeModal();
       const c=DB.clients.find(x=>x.id===w.clienteId);
       const mismatch=c&&((c.sesso==='uomo'&&w.sesso==='donna')||(c.sesso==='donna'&&w.sesso==='uomo'));
-      state.previewId=null;state.templateMode=false;state.templateId=null;go('workouts',{workoutId:w.id,editor:w});
+      state.returnView='templates';state.returnClientId='';state.previewId=null;state.templateMode=false;state.templateId=null;go('templates',{workoutId:w.id,editor:w});
       toast(mismatch?'Modello assegnato · attenzione: sesso del modello diverso dal cliente':'Modello assegnato al cliente',mismatch?'err':'ok');break;
     }
     case 'edit-template':{
       const t=DB.templates.find(x=>x.id===id);if(!t)return;
       state.editor=JSON.parse(JSON.stringify(t));state.editor.id='';state.editor.titolo=t.nome;state.editor.clienteId='';
-      state.templateMode=true;state.templateId=t.id;state.workoutId=null;state.previewId=null;go('workouts',{editor:state.editor,workoutId:null});toast('Modifica il modello e poi usa «Salva modello»');break;
+      state.templateMode=true;state.templateId=t.id;state.workoutId=null;state.previewId=null;state.returnView='templates';state.returnClientId='';go('templates',{editor:state.editor,workoutId:null});toast('Modifica il modello e poi usa «Salva modello»');break;
     }
     case 'del-template':{
       if(confirmDel('Eliminare questo modello?')){DB.templates=DB.templates.filter(x=>x.id!==id);saveDB();render()}break;
@@ -2943,6 +3030,21 @@ document.addEventListener('click',async e=>{
       state.tplSearch='';state.tplFormula='';state.tplGiorni='';state.tplSesso='';render();break;
     }
 
+    /* --- AREA CLIENTE (SOLO CONSULTAZIONE) --- */
+    case 'client-portal': clientPortalModal(id);break;
+    case 'portal-download':{
+      const c=DB.clients.find(x=>x.id===id);
+      if(c){download(new Blob([buildClientPortalHtml(c)],{type:'text/html;charset=utf-8'}),clientPortalName(c));closeModal();toast('File del cliente scaricato: invialo al cliente','ok')}
+      break;
+    }
+    case 'portal-share':{
+      const c=DB.clients.find(x=>x.id===id);if(!c)return;
+      try{
+        await navigator.share({title:'Le mie schede di allenamento',text:'Ciao '+c.nome+'! Ti invio le tue schede di allenamento aggiornate.',files:[clientPortalFile(c)]});
+        closeModal();toast('Condivisione avviata','ok');
+      }catch(err){if(err.name!=='AbortError')toast('Condivisione non riuscita: usa Scarica file HTML','err')}
+      break;
+    }
     /* --- PDF / WHATSAPP --- */
     case 'pdf-workout':{
       const w=DB.workouts.find(x=>x.id===id);if(w){saveWorkoutPDF(w);toast('PDF scaricato','ok')}break;
